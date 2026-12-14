@@ -193,6 +193,7 @@ does. There is no installer or binary release in this repository yet — see
 
 ## License
 
-Not yet finalized for this repository; see [NOTICE.md](NOTICE.md) for the dependency and
-licensing review. This repository is private and is not, by itself, a license to anyone outside
-the owner's organization to use, copy, or redistribute its contents.
+GNU General Public License v3.0 or later — see [LICENSE](LICENSE). See [NOTICE.md](NOTICE.md) for
+the dependency and licensing review behind that choice. This repository is private; being
+licensed GPL-3.0 does not by itself make it public — that stays a separate decision (see
+[Status](#status-of-this-snapshot)).

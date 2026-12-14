@@ -203,6 +203,7 @@ veja [Status](#status-deste-recorte).
 
 ## Licença
 
-Ainda não finalizada para este repositório; veja [NOTICE.md](NOTICE.md) para a revisão de
-dependências e licenciamento. Este repositório é privado e não constitui, por si só, uma licença
-para que qualquer pessoa fora da organização do dono use, copie ou redistribua seu conteúdo.
+GNU General Public License v3.0 ou posterior — veja [LICENSE](LICENSE). Veja [NOTICE.md](NOTICE.md)
+para a revisão de dependências e licenciamento por trás dessa escolha. Este repositório é privado;
+estar licenciado como GPL-3.0 não o torna público por si só — isso continua sendo uma decisão
+separada (veja [Status](#status-deste-recorte)).

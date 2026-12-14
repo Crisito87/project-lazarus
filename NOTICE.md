@@ -41,7 +41,8 @@ convention, or comparing a reported syscall — and are cited in the private dev
 
 ## Licensing this repository's own code
 
-Not yet finalized. The dependency table above shows every current dependency is permissive
-(MIT, BSD-2-Clause, SIL OFL) and compatible with any common permissive or copyleft license for
-Lazarus's own code — the choice is the owner's, not a constraint imposed by what Lazarus links
-against. Recorded in `DECISIONS.md`.
+**GNU General Public License v3.0 or later**, chosen by the owner (see `LICENSE` and
+`DECISIONS.md` D-040). Every dependency in the table above is permissive (MIT, BSD-2-Clause,
+SIL OFL) and GPL-3.0-compatible, so this choice places no restriction on anything Lazarus links
+against — none of PSL1GHT, ps3toolchain, Terminus Font, or Lato require or forbid any particular
+license for code that merely links against or is rendered by them.
