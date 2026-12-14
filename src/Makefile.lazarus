@@ -1,0 +1,37 @@
+.SUFFIXES:
+ifeq ($(strip $(PSL1GHT)),)
+$(error "Build inside the pinned Lazarus container")
+endif
+include $(PSL1GHT)/ppu_rules
+TARGET    := lazarus_unified
+BUILD     := build-ps3-unified-preview
+TITLE     := LAZARUS Disc Recovery
+APPID     := LAZR00007
+CONTENTID := UP0001-$(APPID)_00-0000000000000000
+ICON0     := $(CURDIR)/pkg/ICON0_LAZARUS.PNG
+SFOXML    := $(CURDIR)/pkg/sfo_lazarus.xml
+PKGFILES  := $(CURDIR)/pkg/files
+CFLAGS    = -O2 -std=gnu99 -Wall -Wextra -Werror -mcpu=cell $(MACHDEP) $(INCLUDE) -DsysFsGetFreeSize=lzrCompatGetFreeSize
+LDFLAGS   = $(MACHDEP) -Wl,-Map,$(notdir $@).map
+LIBS      := -lrsx -lgcm_sys -lio -lsysutil -lrt -llv2 -lm
+
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+export OUTPUT := $(CURDIR)/$(BUILD)/out/$(TARGET)
+export VPATH := $(CURDIR)/unified $(CURDIR)/advanced $(CURDIR)/app $(CURDIR)/core $(CURDIR)/recovery/platform/ps3
+export OFILES := main_lazarus.o lzu.o lzu_iso.o lzu_bd.o lz_aes.o narm.o ps3_region_probe.o ui.o lz_parse.o lz_sha256.o lz_md5.o lzr_freesize.o
+export DEPSDIR := $(CURDIR)/$(BUILD)
+export BUILDDIR := $(CURDIR)/$(BUILD)
+export LD := $(CC)
+export INCLUDE := $(LIBPSL1GHT_INC) -I$(CURDIR)/$(BUILD) -I$(CURDIR)/core
+export LIBPATHS := $(LIBPSL1GHT_LIB)
+.PHONY: $(BUILD) pkg
+$(BUILD):
+	@mkdir -p $@/out
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile.lazarus
+pkg: $(BUILD) $(OUTPUT).pkg
+else
+DEPENDS := $(OFILES:.o=.d)
+$(OUTPUT).self: $(OUTPUT).elf
+$(OUTPUT).elf: $(OFILES)
+-include $(DEPENDS)
+endif

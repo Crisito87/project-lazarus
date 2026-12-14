@@ -1,0 +1,22 @@
+# Build output (PS3 cross-build and host test scratch dirs) — never commit a built artifact,
+# only the source that produces it.
+build-ps3-*/
+build-host/
+*.o
+*.d
+*.elf
+*.self
+*.pkg
+*.map
+
+# Local build-area override files, if anyone creates one.
+.env
+*.local
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor/OS noise
+.DS_Store
+*.swp

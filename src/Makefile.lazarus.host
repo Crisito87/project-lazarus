@@ -1,0 +1,30 @@
+ifndef OUT
+$(error Set OUT to a new absolute scratch directory)
+endif
+CC ?= clang
+FLAGS := -std=gnu99 -g -O1 -Wall -Wextra -Werror -Wno-unused-parameter \
+         -fsanitize=address,undefined -fno-omit-frame-pointer -Itests/host_stubs -Icore
+.PHONY: test
+test:
+	mkdir "$(OUT)"
+	$(CC) $(FLAGS) -DLZ_UNIFIED_HOST -DLZ_NARM_HOST -DLZ_LAZARUS_HOST -DHS_NO_BACKEND -o "$(OUT)/lazsim" \
+	   unified/main_lazarus.c unified/lzu.c unified/lzu_iso.c unified/lzu_bd.c core/lz_aes.c advanced/narm.c advanced/ps3_region_probe.c \
+	   tests/hostsim_ps3.c app/ui.c core/lz_sha256.c core/lz_md5.c core/lz_parse.c -lpthread
+	$(CC) $(FLAGS) -DLZ_UNIFIED_HOST -DLZ_NARM_HOST -DHS_NO_BACKEND -o "$(OUT)/narmsim" \
+	   advanced/main_narm.c advanced/narm.c advanced/narm_ps3.c advanced/ps3_region_probe.c \
+	   tests/hostsim_ps3.c app/ui.c core/lz_sha256.c core/lz_md5.c core/lz_parse.c -lpthread
+	cd .. && python3 -I src/tests/test_lazarus_host.py "$(OUT)"
+	cd .. && python3 -I src/tests/test_lazarus_representation.py "$(OUT)"
+	$(CC) $(FLAGS) -o "$(OUT)/aes_test" tests/test_lz_aes.c core/lz_aes.c
+	cd .. && python3 -I src/tests/test_lz_aes.py "$(OUT)/aes_test"
+	cd .. && python3 -I src/tests/test_lazarus_decrypt.py "$(OUT)"
+	cd .. && python3 -I src/tests/test_lazarus_raw.py "$(OUT)"
+	cd .. && python3 -I src/tests/test_lazarus_playable.py "$(OUT)"
+	cd .. && python3 -I src/tests/test_lazarus_scenarios.py "$(OUT)"
+
+# D-038: performance next to function. Builds BASE (default bdaab6e) and the current sources with -O2 and compares
+# drive sectors read, destination bytes and elapsed time on healthy discs. Needs git and the BASE commit.
+.PHONY: perf
+perf:
+	mkdir "$(OUT)"
+	cd .. && python3 -I src/tests/test_lazarus_perf.py "$(OUT)" $(if $(BASE),$(BASE),bdaab6e)
