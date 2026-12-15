@@ -1,5 +1,13 @@
 # NOTICE — third-party components
 
+Copyright (C) 2026 Project Lazarus (Crisito87)
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. It is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
 Project Lazarus's own source code (everything under `src/unified/`, `src/app/ui.c`, `src/core/`,
 `src/advanced/`, `src/recovery/`) is written from scratch against documented PS3 interfaces. No
 code is copied into this repository from any third-party project. The license for Lazarus's own
