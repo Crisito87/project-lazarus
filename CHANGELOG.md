@@ -42,31 +42,37 @@ recovery through permanently unreadable sectors on a physical disc, and dual-lay
 
 ### Hardware results (2026-12-13 to 2026-12-15)
 Owner's own console and discs; each run used the development build of its day, not necessarily
-the baseline above. Acquisition/readback figures are from Lazarus's own reports; boot and gameplay
-are the owner's own confirmations, made after the report was written.
-- *Hakuna Matata* (BCAS20062): image one — keyed ISO, readback match, **matched Redump entry
-  37220**, but did not launch (`8002B603`). Image two — fresh keyed ISO, readback match, not
-  compared against Redump; launched after its game data was provisioned separately (a PC-assisted
-  preparation, then natively by a title-specific prototype not included in this repository).
-- *Prince of Persia* (BLUS30214): keyed ISO, 2 parts, 20:49, readback match. Owner: booted and the
-  game's own installation started (video). Installation completion, gameplay and a Redump
-  comparison are not confirmed.
+the baseline above. Acquisition/readback figures are from Lazarus's own reports; boot,
+installation and gameplay are the owner's own confirmations, made after the report was written.
+Redump comparisons were made afterwards, outside Lazarus: every CRC32, MD5, SHA-1, byte count and
+sector count matched. A RAW preservation was hashed directly; a keyed ISO, which is stored
+decrypted, was normalized in memory back to its on-disc form first. A Redump match establishes
+data integrity only.
+- *Hakuna Matata* (BCAS20062): image one — keyed ISO, readback match, **Redump 37220 match**, did
+  not launch (`8002B603`). Image two — fresh keyed ISO, readback match, **Redump 37220 match**;
+  launched after its game data was provisioned separately (a PC-assisted preparation, then
+  natively by a title-specific prototype not included in this repository).
+- *Prince of Persia* (BLUS30214): keyed ISO, 2 parts, 20:49, readback match, **Redump 10890
+  match**. Owner: booted and the game's own installation started (video). Installation completion
+  and gameplay are not confirmed.
 - *MotorStorm* (BCES00006), second run: keyed ISO, 15,545,663,488 bytes in 1:00:07.593, zero read
-  errors or retries, readback match, published, disc ejected. Owner: booted (photograph).
-  Gameplay and a Redump comparison are not confirmed. (The first run, an earlier build's logical
-  copy, was structurally unplayable and deliberately not published.)
+  errors or retries, readback match, published, disc ejected, **Redump 7520 match**. Owner: booted
+  (photograph). Gameplay is not confirmed. (The first run, an earlier build's logical copy, was
+  structurally unplayable and deliberately not published.)
 - *Ridge Racer 7* (BCES00009): Preserve RAW of all 4,030,432 sectors with no key, then Create ISO
-  from RAW with no further disc read; readback match at both stages. Owner: launched and played,
-  works normally. No Redump comparison (the RAW block-hash fingerprint is not a Redump digest).
+  from RAW with no further disc read; readback match at both stages; **Redump 30699 match** for
+  the RAW preservation and for the converted ISO, separately. Owner: launched and played, works
+  normally.
 - *Midway Arcade Origins* (BLUS31083): logical JB-folder recovery, 47 files, 193,299,161 bytes,
-  readback match, published. Owner: launched and played.
+  readback match, published; not compared against an independent reference. Owner: launched and
+  played.
 
 ### Known limitations at this snapshot
 See the README's "Known limitations" section. In short: there is no automatic fallback into
 Preserve RAW yet when a direct ISO acquisition hits a persistently unreadable sector with no key
-available; dual-layer (BD-50) PS3 discs are untested on hardware; firmware/CFW/HEN compatibility
-beyond the one console this has run on is unverified; Redump comparison is outstanding for every
-title above except Hakuna Matata's image one.
+available; recovery through permanently unreadable sectors is untested on a physical disc;
+dual-layer (BD-50) PS3 discs are untested on hardware; firmware/CFW/HEN compatibility beyond the
+one console this has run on is unverified. The physical cause of error 80010514 remains unproven.
 
 ---
 

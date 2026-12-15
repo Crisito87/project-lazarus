@@ -142,20 +142,30 @@ execução usou o build de desenvolvimento do dia, não necessariamente o commit
 [BUILD.md](BUILD.md)). Aquisição e releitura vêm dos próprios relatórios do Lazarus; **boot e
 jogabilidade são confirmações do próprio dono**, feitas no console depois que o relatório foi
 gravado (o `playability=UNTESTED` de um relatório descreve o estado no fim da execução, não
-depois).
+depois). As comparações com uma referência independente foram feitas depois, fora do Lazarus,
+contra a Redump: todos os CRC32, MD5, SHA-1, contagens de bytes e de setores bateram (veja nas
+notas abaixo da tabela como uma ISO é comparada).
 
 | Título | O que o Lazarus fez | Verificação do próprio Lazarus | Referência independente | Boot / jogabilidade (dono) |
 |---|---|---|---|---|
-| *Hakuna Matata* (BCAS20062), imagem um | Aquisição de ISO com chave, 5 partes | Releitura bate | **Bate com a Redump** (entrada 37220) | Não iniciou (`8002B603`) |
-| *Hakuna Matata* (BCAS20062), imagem dois | Nova aquisição de ISO com chave, 5 partes | Releitura bate | Não comparada | Iniciou depois que seus dados de jogo foram providenciados separadamente (veja abaixo) |
-| *Prince of Persia* (BLUS30214) | Aquisição de ISO com chave, 2 partes, 20:49 | Releitura bate | Ainda não comparada | Iniciou; a instalação do próprio jogo começou (vídeo do dono). Conclusão da instalação e jogabilidade não confirmadas |
-| *MotorStorm* (BCES00006), segunda execução | Aquisição de ISO com chave, 15.545.663.488 bytes, 1:00:07.593, zero erros de leitura ou retentativas; publicada e disco ejetado automaticamente | Releitura bate | Ainda não comparada | Iniciou (foto do dono). Jogabilidade não confirmada |
-| *Ridge Racer 7* (BCES00009) | Preserve RAW (todos os 4.030.432 setores, sem chave), depois Create ISO from RAW sem nova leitura do disco | Releitura bate nas duas etapas | Ainda não comparada (o fingerprint de hashes de bloco do manifesto RAW não é um digest da Redump) | Iniciado e jogado; funciona normalmente |
+| *Hakuna Matata* (BCAS20062), imagem um | Aquisição de ISO com chave, 5 partes | Releitura bate | **Redump 37220: bate** | Não iniciou (`8002B603`) |
+| *Hakuna Matata* (BCAS20062), imagem dois | Nova aquisição de ISO com chave, 5 partes | Releitura bate | **Redump 37220: bate** | Iniciou depois que seus dados de jogo foram providenciados separadamente (veja abaixo) |
+| *Prince of Persia* (BLUS30214) | Aquisição de ISO com chave, 2 partes, 20:49 | Releitura bate | **Redump 10890: bate** | Iniciou; a instalação do próprio jogo começou (vídeo do dono). Conclusão da instalação e jogabilidade não confirmadas |
+| *MotorStorm* (BCES00006), segunda execução | Aquisição de ISO com chave, 15.545.663.488 bytes, 1:00:07.593, zero erros de leitura ou retentativas; publicada e disco ejetado automaticamente | Releitura bate | **Redump 7520: bate** | Iniciou (foto do dono). Jogabilidade não confirmada |
+| *Ridge Racer 7* (BCES00009) | Preserve RAW (todos os 4.030.432 setores, sem chave), depois Create ISO from RAW sem nova leitura do disco | Releitura bate nas duas etapas | **Redump 30699: bate**, para a preservação RAW e para a ISO convertida, separadamente | Iniciado e jogado; funciona normalmente |
 | *Midway Arcade Origins* (BLUS31083) | Recuperação lógica em pasta JB, 47 arquivos, 193.299.161 bytes, publicada | Releitura bate | Não comparada | Iniciado e jogado |
 
 Notas sobre a tabela:
-- **Hakuna Matata** é o motivo de aquisição e inicialização serem mantidas separadas. A imagem um
-  é a imagem verificada de forma independente — e mesmo assim não iniciou, porque a instalação de
+- **Como as comparações foram feitas.** A Redump registra um disco de PS3 na sua forma em disco.
+  A preservação RAW já está nessa forma e teve o hash calculado diretamente. Uma ISO com chave é
+  gravada descriptografada, então os hashes do próprio arquivo diferem dos da Redump por
+  definição; cada ISO foi normalizada em memória de volta à forma em disco (as regiões em texto
+  claro do disco ficam como estão) e foi esse fluxo que teve o hash calculado. Cinco comparações,
+  56.916.115.456 bytes no total, todas batendo. Bater com a Redump estabelece a integridade dos
+  dados contra uma referência independente — não boot, instalação ou jogabilidade, que a última
+  coluna trata separadamente.
+- **Hakuna Matata** é o motivo de integridade e inicialização serem mantidas separadas. As duas
+  imagens batem com a Redump, e mesmo assim a imagem um não iniciou, porque a instalação de
   primeira execução dos dados do próprio jogo falhou. A imagem dois só iniciou depois que esses
   dados de jogo foram providenciados separadamente: primeiro com uma preparação assistida por PC,
   depois nativamente no PS3 por um protótipo específico do título que **não está incluído neste
@@ -170,11 +180,12 @@ Notas sobre a tabela:
 persistentemente ilegível em um disco sem chave compatível (ainda não implementado — uma
 capacidade planejada, não atual); recuperação através de setores permanentemente ilegíveis em um
 disco físico; aquisição de disco de camada dupla (BD-50) especificamente (a aquisição não trata a
-contagem de camadas como caso especial, mas nenhum disco BD-50 foi testado em hardware ainda);
-qualquer correspondência independente com a Redump além da imagem um de Hakuna Matata.
+contagem de camadas como caso especial, mas nenhum disco BD-50 foi testado em hardware ainda).
+*Midway Arcade Origins* não foi comparado com uma referência independente.
 
 O Lazarus 1.0 é voltado só para o PS3, com a evidência de hardware de um único console até agora,
-como listado acima. Nenhuma taxa geral de sucesso decorre desses resultados. Veja
+como listado acima. Nenhuma taxa geral de sucesso decorre desses resultados, e nenhum deles
+estabelece a causa física do erro 80010514, que continua sem prova. Veja
 [Limitações conhecidas](#limitações-conhecidas) para tudo que ainda está pendente.
 
 ## Firmware e hardware suportados

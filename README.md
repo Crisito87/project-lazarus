@@ -136,23 +136,33 @@ used the development build of its day, not necessarily the `0c34e02` baseline (s
 [BUILD.md](BUILD.md)). Acquisition and readback come from Lazarus's own reports; **boot and
 gameplay are the owner's own confirmations**, made on the console after the report was written
 (a report's `playability=UNTESTED` describes the state at the end of the run, not afterwards).
+Independent reference comparisons were made afterwards, outside Lazarus, against Redump: every
+CRC32, MD5, SHA-1, byte count and sector count matched (see the notes below the table for how an
+ISO is compared).
 
 | Title | What Lazarus did | Lazarus's own verification | Independent reference | Boot / gameplay (owner) |
 |---|---|---|---|---|
-| *Hakuna Matata* (BCAS20062), image one | Keyed ISO acquisition, 5 parts | Readback match | **Matched Redump** (entry 37220) | Did not launch (`8002B603`) |
-| *Hakuna Matata* (BCAS20062), image two | Fresh keyed ISO acquisition, 5 parts | Readback match | Not compared | Launched once its game data had been provisioned separately (see below) |
-| *Prince of Persia* (BLUS30214) | Keyed ISO acquisition, 2 parts, 20:49 | Readback match | Not yet compared | Booted; the game's own installation started (owner's video). Installation completion and gameplay not confirmed |
-| *MotorStorm* (BCES00006), second run | Keyed ISO acquisition, 15,545,663,488 bytes, 1:00:07.593, zero read errors or retries; published and disc ejected automatically | Readback match | Not yet compared | Booted (owner's photograph). Gameplay not confirmed |
-| *Ridge Racer 7* (BCES00009) | Preserve RAW (all 4,030,432 sectors, no key), then Create ISO from RAW with no further disc read | Readback match at both stages | Not yet compared (the RAW manifest's block-hash fingerprint is not a Redump digest) | Launched and played; works normally |
+| *Hakuna Matata* (BCAS20062), image one | Keyed ISO acquisition, 5 parts | Readback match | **Redump 37220: match** | Did not launch (`8002B603`) |
+| *Hakuna Matata* (BCAS20062), image two | Fresh keyed ISO acquisition, 5 parts | Readback match | **Redump 37220: match** | Launched once its game data had been provisioned separately (see below) |
+| *Prince of Persia* (BLUS30214) | Keyed ISO acquisition, 2 parts, 20:49 | Readback match | **Redump 10890: match** | Booted; the game's own installation started (owner's video). Installation completion and gameplay not confirmed |
+| *MotorStorm* (BCES00006), second run | Keyed ISO acquisition, 15,545,663,488 bytes, 1:00:07.593, zero read errors or retries; published and disc ejected automatically | Readback match | **Redump 7520: match** | Booted (owner's photograph). Gameplay not confirmed |
+| *Ridge Racer 7* (BCES00009) | Preserve RAW (all 4,030,432 sectors, no key), then Create ISO from RAW with no further disc read | Readback match at both stages | **Redump 30699: match**, for the RAW preservation and for the converted ISO, separately | Launched and played; works normally |
 | *Midway Arcade Origins* (BLUS31083) | Logical JB-folder recovery, 47 files, 193,299,161 bytes, published | Readback match | Not compared | Launched and played |
 
 Notes on the table:
-- **Hakuna Matata** is why acquisition and launch are kept apart. Image one is the independently
-  verified image — and it still did not launch, because the game's first-launch installation of
-  its own game data failed. Image two launched only after that game data was provisioned
-  separately: first with a PC-assisted preparation, then natively on the PS3 by a title-specific
-  prototype that is **not included in this repository** (see **No automatic installation
-  assistant**, below). Neither image's launch is something this repository does by itself.
+- **How the comparisons were made.** Redump records a PS3 disc in its on-disc form. The RAW
+  preservation is in that form already and was hashed directly. A keyed ISO is stored decrypted,
+  so its own file hashes differ from Redump's by design; each ISO was normalized in memory back to
+  the on-disc form (the disc's plaintext regions left as they are) and that stream was hashed.
+  Five comparisons, 56,916,115,456 bytes in total, all matching. A match establishes data
+  integrity against an independent reference — not boot, installation or gameplay, which the
+  last column covers separately.
+- **Hakuna Matata** is why integrity and launch are kept apart. Both images match Redump, and
+  image one still did not launch, because the game's first-launch installation of its own game
+  data failed. Image two launched only after that game data was provisioned separately: first
+  with a PC-assisted preparation, then natively on the PS3 by a title-specific prototype that is
+  **not included in this repository** (see **No automatic installation assistant**, below).
+  Neither image's launch is something this repository does by itself.
 - **MotorStorm**'s *first* attempt, an earlier build's logical copy, verified every byte it
   copied but was structurally unplayable and was deliberately not published; that run is the
   reason the current engine checks structure and routes such discs to a keyed ISO. The result in
@@ -162,10 +172,12 @@ Notes on the table:
 a disc with no fitting key (not yet implemented — a planned, not current, capability); recovery
 through permanently unreadable sectors on a physical disc; dual-layer (BD-50) PS3 disc
 acquisition specifically (acquisition does not special-case layer count, but no BD-50 disc has
-been tested on hardware yet); any independent Redump match other than Hakuna Matata's image one.
+been tested on hardware yet). *Midway Arcade Origins* has not been compared against an
+independent reference.
 
 Lazarus 1.0 targets the PS3 only, on one console's worth of hardware evidence so far, as listed
-above. No general success rate follows from these results. See
+above. No general success rate follows from these results, and none of them establishes the
+physical cause of error 80010514, which remains unproven. See
 [Known limitations](#known-limitations) for everything still outstanding.
 
 ## Supported firmware and hardware
