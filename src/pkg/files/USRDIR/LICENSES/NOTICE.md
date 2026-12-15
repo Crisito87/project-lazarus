@@ -1,9 +1,9 @@
 # Project Lazarus — bundled notices
 
 Project Lazarus's own code is licensed **GNU General Public License v3.0 or later**. The full
-license text is included alongside this file as `LICENSE.txt`; the source corresponding to this
-exact build is identified by its commit hash — see the build's own documentation for how to
-obtain it.
+license text is included alongside this file as `LICENSE.txt`. The complete corresponding source,
+with build instructions (`BUILD.md`), is the `v1.0` tag of
+<https://github.com/Crisito87/project-lazarus>.
 
 - Built against [PSL1GHT](https://github.com/ps3dev/PSL1GHT) (MIT); its notice is included as
   `PSL1GHT.txt`.

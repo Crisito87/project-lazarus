@@ -1,8 +1,8 @@
 # Contributing
 
-This is a private repository at an early, pre-1.0 stage. If you have access to it, the notes below
-explain how the project is run and what any change — including from the owner's own tooling — is
-expected to respect.
+Contributions, bug reports and hardware results are welcome. The notes below explain how the
+project is run and what any change — including from the owner's own tooling — is expected to
+respect.
 
 ## Execution boundaries (hard rules)
 

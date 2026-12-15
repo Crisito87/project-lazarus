@@ -7,7 +7,7 @@ Everything below was re-verified from this exact repository tree, with no other 
 at commit `0c34e02` (SHA-256 of the resulting PS3 ELF: `375516842175e3b9c943917a2b51d77a4840dd44108f7c06a42ec71945022355`;
 69/69 host-simulator scenarios passing). **This is the current production baseline, not the exact
 binary every hardware result below was produced from** — this project's hardware results (see
-[README.md](README.md#status-of-this-snapshot)) were gathered across several builds as the engine
+[README.md](README.md#status-of-v10)) were gathered across several builds as the engine
 developed, several of them predating this baseline. Each hardware result records its own build
 where that is known; do not assume a result used this exact ELF unless it says so.
 
@@ -94,7 +94,8 @@ LZ_BUILD=/path/to/a/build/area env/lz-docker.sh bash -c "cd /project/src && make
 mounted read-write at `/opt/ps3dev` only because PSL1GHT's own rules write a few generated files
 there during a build.
 
-Output: `src/build-ps3-unified-preview/out/lazarus_unified.pkg` (install this one) and
+Output: `src/build-ps3-unified-preview/out/lazarus_unified.pkg` (install this one; the release
+asset `ProjectLazarus-v1.0.pkg` is this file renamed) and
 `lazarus_unified.gnpdrm.pkg` (a GNPDRM-wrapped variant produced by the same toolchain step, not
 needed for a normal install). The title ID is `LAZR00007`.
 

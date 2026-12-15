@@ -1,5 +1,5 @@
 /* Project Lazarus - Optical Media Diagnostics
- * Copyright (c) 2026 Project Lazarus contributors. Licence: see src/LICENSE (pending Cris, D-005).
+ * Copyright (c) 2026 Project Lazarus contributors. Licence: GPL-3.0-or-later, see LICENSE.
  *
  * Shared types for the portable diagnostic core. No PS3 headers here: the core is compiled and
  * unit-tested on the Linux host against a mock backend, and on the PS3 against the lv2 backend.
@@ -11,7 +11,7 @@
 #include <stdint.h>
 
 #define LZ_APP_NAME     "LAZARUS - Optical Media Diagnostics"
-#define LZ_APP_VERSION  "1.0.0-rc5"
+#define LZ_APP_VERSION  "1.0.0"
 #define LZ_REPORT_SCHEMA "lazarus-report/5"
 #define LZ_REFERENCE_SCHEMA "lazarus-reference/2"
 

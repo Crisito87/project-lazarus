@@ -1,13 +1,10 @@
 # Changelog
 
-Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-style, newest first. Dates are
-when the decision/change was made, not a calendar release date — this project has not shipped a
-public, versioned release yet.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-style, newest first.
 
 ## [1.0] - 2026-12-15
 
-Baseline commit `0c34e02`. This repository remains private until the owner explicitly authorizes
-publication. Not yet hardware-validated: the automatic RAW fallback (not yet implemented),
+First public release. Engine baseline commit `0c34e02`. Not yet hardware-validated: the automatic RAW fallback (not yet implemented),
 recovery through permanently unreadable sectors on a physical disc, and dual-layer (BD-50) discs.
 
 ### Added
@@ -67,12 +64,12 @@ data integrity only.
   readback match, published; not compared against an independent reference. Owner: launched and
   played.
 
-### Known limitations at this snapshot
+### Known limitations
 See the README's "Known limitations" section. In short: there is no automatic fallback into
 Preserve RAW yet when a direct ISO acquisition hits a persistently unreadable sector with no key
 available; recovery through permanently unreadable sectors is untested on a physical disc;
-dual-layer (BD-50) PS3 discs are untested on hardware; firmware/CFW/HEN compatibility beyond the
-one console this has run on is unverified. The physical cause of error 80010514 remains unproven.
+dual-layer (BD-50) PS3 discs are untested on hardware; PS3HEN, and any firmware or CFW beyond the
+one console this has run on, is untested. The physical cause of error 80010514 remains unproven.
 
 ---
 

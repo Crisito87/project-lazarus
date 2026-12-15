@@ -7,9 +7,10 @@ PlayStation 3 que o console está deixando de ler ou iniciar — na maioria das 
 genérico **80010514** — transformando-os em um backup verificado e jogável, sem alterar o
 firmware do console nem contornar a autenticação.
 
-Este é o Project Lazarus 1.0, no commit `0c34e02`. O repositório continua privado até o dono
-autorizar explicitamente a publicação; nada abaixo muda isso. Veja [Status](#status-deste-recorte)
-para exatamente o que já foi, e o que ainda não foi, validado em hardware.
+**Download:** [Project Lazarus v1.0](https://github.com/Crisito87/project-lazarus/releases/tag/v1.0)
+— `ProjectLazarus-v1.0.pkg`, com o seu `SHA256SUMS`. Só para PS3. Leia [Para começar](#para-começar)
+antes de instalar, e [Status](#status-da-v10) para exatamente o que já foi, e o que ainda não foi,
+validado em hardware.
 
 ## Por que o Lazarus existe
 
@@ -127,7 +128,7 @@ Isso é mantido deliberadamente distinto, e um relatório nunca afirma um no lug
 Um disco que chega a "integridade verificada" não foi necessariamente mostrado iniciando, e um
 disco que inicia não foi necessariamente jogado até o fim. Diga qual dos dois você quer dizer.
 
-## Status deste recorte
+## Status da v1.0
 
 **Implementado e exercitado na suíte de regressão do simulador em PC (69/69 passando neste
 commit):** identificação de disco; roteamento automático lógico/criptografado; saída em ISO e em
@@ -190,14 +191,14 @@ estabelece a causa física do erro 80010514, que continua sem prova. Veja
 
 ## Firmware e hardware suportados
 
-- Um PS3 capaz de instalar e rodar um `.pkg` não assinado/homebrew (firmware customizado ou HEN).
-  O Lazarus não faz nenhuma modificação própria de firmware ou kernel, não aplica patches e não
-  instala nenhum payload — ele só usa as syscalls de armazenamento do PS3 já expostas a qualquer
-  aplicativo assinado ou homebrew (`sys_storage_open`/`close`/`read`/`get_device_info`, syscalls
-  600/601/602/609).
-- Validado até agora em um console e uma configuração de CFW/HEN específicos (o do próprio dono).
-  O comportamento em outros modelos de PS3, versões de firmware ou variantes de CFW/HEN **ainda
-  não está confirmado de forma independente**.
+- Um PS3 capaz de instalar e rodar um `.pkg` homebrew. O Lazarus não faz nenhuma modificação
+  própria de firmware ou kernel, não aplica patches e não instala nenhum payload — ele só usa
+  syscalls de armazenamento do PS3 já expostas a aplicativos homebrew
+  (`sys_storage_open`/`close`/`read`/`get_device_info`, syscalls 600/601/602/609, mais a 616 para
+  o eject opcional).
+- Testado até agora em um único console, o do próprio dono, com firmware customizado. **O Lazarus
+  não foi testado no PS3HEN**, nem em outros modelos de PS3, versões de firmware ou variantes de
+  CFW.
 - Um pendrive USB formatado em FAT32, ou o próprio HD do console, como destino e/ou
   armazenamento de chave.
 
@@ -216,8 +217,8 @@ estabelece a causa física do erro 80010514, que continua sem prova. Veja
 - O tratamento de chave de disco depende inteiramente de o dono já possuir uma chave legitimamente
   obtida para o seu próprio disco; o Lazarus não tem nenhum mecanismo, planejado ou não, para
   obter uma em nome do dono.
-- A compatibilidade com firmware/CFW/HEN além do único console em que isso já rodou não está
-  verificada.
+- A compatibilidade com o PS3HEN, e com qualquer firmware ou CFW além do único console em que isso
+  já rodou, não foi testada.
 - **Sem assistente de instalação automático.** Um mecanismo nativo para colocar uma imagem
   recuperada de forma que o console a trate como dado de jogo instalado foi prototipado como um
   conjunto de provas de conceito separadas, não incluídas neste repositório, e fica para uma
@@ -229,22 +230,29 @@ estabelece a causa física do erro 80010514, que continua sem prova. Veja
 
 ## Para começar
 
-Ainda não há instalador ou binário pré-compilado publicado neste repositório — veja
-[BUILD.md](BUILD.md) para compilar o `.pkg` a partir do código-fonte, e as seções acima para o
-que cada item de menu faz.
+Baixe o `ProjectLazarus-v1.0.pkg` da
+[versão v1.0](https://github.com/Crisito87/project-lazarus/releases/tag/v1.0) e confira-o com o
+`SHA256SUMS` da versão (`sha256sum -c SHA256SUMS`). Para compilar o mesmo pacote a partir do
+código-fonte, veja [BUILD.md](BUILD.md).
 
-### Instalando o pacote compilado
+### Instalando o Lazarus
 
-- Em firmware customizado, "Install Package Files" pelo XMB instala o `lazarus_unified.pkg`
-  diretamente, e ele passa a aparecer e abrir como qualquer outro item do XMB.
-- Em HEN com firmware original, o próprio XMB não instala nem mostra um pacote não assinado; é
-  preciso ter **um gerenciador de backups/jogos já instalado no console** (ex.: webMAN MOD,
-  multiMAN) para instalar e abrir o pacote. Isso é uma característica geral de rodar homebrew não
-  assinado em HEN, não algo específico do Lazarus — se você já usa outro homebrew assim, o mesmo
-  caminho se aplica aqui.
-- De qualquer forma, o Lazarus é um aplicativo de PS3 autocontido: não faz nenhuma mudança de
-  firmware nem instala nenhum payload próprio (veja [Limites de execução](CONTRIBUTING.md) para
-  as regras exatas às quais ele está preso).
+- Copie o `.pkg` para um pendrive FAT32 (ou para o HD do console) e instale-o pelo instalador de
+  pacotes do XMB: "Install Package Files" / Package Manager em firmware customizado. O PS3HEN
+  oferece o próprio Package Manager no XMB, que pode instalá-lo do mesmo jeito — mas o Lazarus em
+  si **não foi testado no HEN**.
+- O Lazarus então aparece no XMB como *LAZARUS Disc Recovery* e abre como qualquer outro
+  aplicativo. Ele é autocontido: não faz nenhuma mudança de firmware nem instala nenhum payload
+  (veja [Limites de execução](CONTRIBUTING.md) para as regras exatas às quais ele está preso).
+
+### Jogar um backup recuperado é um passo separado
+
+Instalar o Lazarus e abrir o que ele recupera são coisas diferentes. O Lazarus grava um backup
+verificado — uma ISO em `PS3ISO`, ou uma pasta JB em `GAMES` — e para aí. Montar e abrir esse
+backup é feito com um gerenciador de backups que você já usa (por exemplo webMAN MOD, multiMAN ou
+IRISMAN); o Lazarus não monta, não abre e não instala jogos. Um jogo que faz a própria instalação
+de primeira execução a faz pelo caminho normal do console, que o Lazarus não controla (veja
+[Limitações conhecidas](#limitações-conhecidas)).
 
 ### Escolhendo um destino
 
@@ -279,6 +287,5 @@ console, como descrito naquela tabela.
 ## Licença
 
 GNU General Public License v3.0 ou posterior — veja [LICENSE](LICENSE). Veja [NOTICE.md](NOTICE.md)
-para a revisão de dependências e licenciamento por trás dessa escolha. Este repositório é privado;
-estar licenciado como GPL-3.0 não o torna público por si só — isso continua sendo uma decisão
-separada (veja [Status](#status-deste-recorte)).
+para a revisão de dependências e licenciamento por trás dessa escolha. O pacote instalável traz o
+mesmo texto de licença e os avisos de terceiros em `USRDIR/LICENSES/`.

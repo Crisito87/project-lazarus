@@ -1,4 +1,4 @@
-/* Lazarus unified frontend (private preview, LAZR00007).
+/* Lazarus unified frontend (LAZR00007).
  *
  * PS button / XMB: the in-game XMB is composited at flip time. Earlier Lazarus apps
  * flipped only on change and suppressed drawing while the overlay was up, so with the

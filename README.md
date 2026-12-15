@@ -7,9 +7,10 @@ game discs that a console is failing to read or boot — most often with the gen
 80010514** — into a verified, playable backup, without altering the console's firmware or
 bypassing authentication.
 
-This is Project Lazarus 1.0, at commit `0c34e02`. The repository stays private until the owner
-explicitly authorizes publication; nothing below changes that. See
-[Status](#status-of-this-snapshot) for exactly what has, and has not, been hardware-validated.
+**Download:** [Project Lazarus v1.0](https://github.com/Crisito87/project-lazarus/releases/tag/v1.0)
+— `ProjectLazarus-v1.0.pkg`, with its `SHA256SUMS`. PS3 only. See
+[Getting started](#getting-started) before installing, and [Status](#status-of-v10) for
+exactly what has, and has not, been hardware-validated.
 
 ## Why Lazarus exists
 
@@ -122,7 +123,7 @@ These are deliberately kept distinct, and a report never claims one for another:
 A disc that reaches "integrity verified" has not necessarily been shown to boot, and a disc that
 boots has not necessarily been played through. Say which one you mean.
 
-## Status of this snapshot
+## Status of v1.0
 
 **Implemented and exercised in the PC-side host-simulator regression suite (69/69 passing at this
 commit):** disc identification; automatic logical/encrypted routing; ISO and JB-folder output
@@ -182,13 +183,13 @@ physical cause of error 80010514, which remains unproven. See
 
 ## Supported firmware and hardware
 
-- A PS3 capable of installing and running an unsigned/homebrew `.pkg` (custom firmware or HEN).
-  Lazarus makes no firmware or kernel modification of its own, patches nothing, and installs no
-  payload — it only uses PS3 storage syscalls already exposed to any signed or homebrew
-  application (`sys_storage_open`/`close`/`read`/`get_device_info`, syscalls 600/601/602/609).
-- Validated so far on one specific console and CFW/HEN configuration (the owner's own). Behavior
-  on other PS3 models, firmware versions, or CFW/HEN variants is **not yet independently
-  confirmed**.
+- A PS3 that can install and run a homebrew `.pkg`. Lazarus makes no firmware or kernel
+  modification of its own, patches nothing, and installs no payload — it only uses PS3 storage
+  syscalls already exposed to homebrew applications
+  (`sys_storage_open`/`close`/`read`/`get_device_info`, syscalls 600/601/602/609, plus 616 for the
+  optional eject).
+- Tested so far on one console only, the owner's own, running custom firmware. **Lazarus has not
+  been tested on PS3HEN**, nor on other PS3 models, firmware versions or CFW variants.
 - A FAT32-formatted USB drive, or the console's own hard drive, as destination and/or key
   storage.
 
@@ -206,7 +207,8 @@ physical cause of error 80010514, which remains unproven. See
 - Disc-key handling depends entirely on the owner already possessing a legitimately obtained key
   for their own disc; Lazarus has no mechanism, planned or otherwise, to obtain one on the
   owner's behalf.
-- Firmware/CFW/HEN compatibility beyond the one console this has run on is unverified.
+- Compatibility with PS3HEN, and with any firmware or CFW beyond the one console this has run
+  on, is untested.
 - **No automatic installation assistant.** A native mechanism for placing a recovered image so
   the console treats it as installed game data was prototyped as a set of separate proofs of
   concept, not included in this repository, and is deferred to a future, separate development
@@ -217,22 +219,29 @@ physical cause of error 80010514, which remains unproven. See
 
 ## Getting started
 
-There is no installer or pre-built binary release in this repository — see
-[BUILD.md](BUILD.md) to build the `.pkg` from source, and the sections above for what each menu
-item does.
+Download `ProjectLazarus-v1.0.pkg` from the
+[v1.0 release](https://github.com/Crisito87/project-lazarus/releases/tag/v1.0) and check it against
+the release's `SHA256SUMS` (`sha256sum -c SHA256SUMS`). To build the same package yourself from
+source, see [BUILD.md](BUILD.md).
 
-### Installing the built package
+### Installing Lazarus
 
-- On custom firmware, "Install Package Files" from the XMB installs `lazarus_unified.pkg`
-  directly, and it then launches like any other XMB item.
-- On HEN with stock firmware, the XMB itself does not install or show an unsigned package; you
-  need a **backup/game manager already installed on the console** (e.g. webMAN MOD, multiMAN) to
-  install and launch it. This is a general property of running unsigned homebrew on HEN, not
-  anything specific to Lazarus — if you already run other homebrew this way, the same path
-  applies here.
-- Either way, Lazarus is a self-contained PS3 application: it makes no firmware change and
-  installs no payload of its own (see [Execution boundaries](CONTRIBUTING.md) for the exact
-  rules it is held to).
+- Copy the `.pkg` to a FAT32 USB drive (or the console's hard drive) and install it with the
+  XMB's package installer: "Install Package Files" / Package Manager on custom firmware. PS3HEN
+  provides its own Package Manager in the XMB, which can install it the same way — but Lazarus
+  itself **has not been tested on HEN**.
+- Lazarus then appears in the XMB as *LAZARUS Disc Recovery* and launches like any other
+  application. It is self-contained: it makes no firmware change and installs no payload (see
+  [Execution boundaries](CONTRIBUTING.md) for the exact rules it is held to).
+
+### Playing a recovered backup is a separate step
+
+Installing Lazarus and launching what it recovers are two different things. Lazarus writes a
+verified backup — an ISO under `PS3ISO`, or a JB folder under `GAMES` — and stops there. Mounting
+and launching that backup is done with a backup manager you already use (for example webMAN MOD,
+multiMAN or IRISMAN); Lazarus does not mount, launch or install games. A game that performs its own
+first-launch installation does so through the console's normal path, which Lazarus does not
+control (see [Known limitations](#known-limitations)).
 
 ### Choosing a destination
 
@@ -264,6 +273,5 @@ their own console, as described in that table.
 ## License
 
 GNU General Public License v3.0 or later — see [LICENSE](LICENSE). See [NOTICE.md](NOTICE.md) for
-the dependency and licensing review behind that choice. This repository is private; being
-licensed GPL-3.0 does not by itself make it public — that stays a separate decision (see
-[Status](#status-of-this-snapshot)).
+the dependency and licensing review behind that choice. The installable package carries the same
+license text and third-party notices in `USRDIR/LICENSES/`.

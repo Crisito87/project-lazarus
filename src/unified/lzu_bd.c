@@ -110,7 +110,7 @@ int lzb_read(uint64_t lba, uint32_t n, void *buf)
     return 0;
 }
 void lzb_close(void) { if (g_open) st_close(g_fd); g_open = 0; }
-/* D-037 (Cris, 2026-12-14): the only drive command besides reads. Packet layout as used by the
+/* D-037 (owner, 2026-12-14): the only drive command besides reads. Packet layout as used by the
  * hardware-verified ATAPI path of platform/ps3/lz_ps3.c (616, command 1, non-data). */
 int lzb_eject(void)
 {
