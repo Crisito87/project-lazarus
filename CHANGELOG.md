@@ -8,8 +8,7 @@ public, versioned release yet.
 
 Baseline commit `0c34e02`. This repository remains private until the owner explicitly authorizes
 publication. Not yet hardware-validated: the automatic RAW fallback (not yet implemented),
-dual-layer (BD-50) discs, and boot/gameplay for anything beyond Hakuna Matata's boot — which used
-a separate, not-included GD-provisioning prototype, not this engine alone.
+recovery through permanently unreadable sectors on a physical disc, and dual-layer (BD-50) discs.
 
 ### Added
 - **Create a playable backup**: the single main-menu action that automatically identifies a disc,
@@ -41,25 +40,33 @@ a separate, not-included GD-provisioning prototype, not this engine alone.
   its file-placement profile automatically from an existing install. Neither is included in this
   repository or part of 1.0; both are deferred to a future, separate development effort.
 
-### Hardware-validated (2026-12-14 to 2026-12-15)
-- *Hakuna Matata* (BCAS20062): keyed ISO acquisition complete and independently readback-verified
-  by this engine. Booting it used a second, separate step: a not-included GD-provisioning
-  prototype (see [Investigated, not included, deferred](#investigated-not-included-deferred)
-  above) published that image as console game data, and it is that published copy which booted —
-  not an acquisition result from this repository's own code alone.
-- *Prince of Persia* (BLUS30214): keyed ISO acquisition complete. Independent Redump comparison
-  of the resulting image is still an owner task, not yet performed. Boot/gameplay not yet
-  confirmed.
-- *Ridge Racer 7* (BCES00009): Preserve RAW complete (every sector read, readback-verified), then
-  Create ISO from RAW complete from that preservation with no further disc read, matching key,
-  readback-verified. Boot/gameplay not yet confirmed.
+### Hardware results (2026-12-13 to 2026-12-15)
+Owner's own console and discs; each run used the development build of its day, not necessarily
+the baseline above. Acquisition/readback figures are from Lazarus's own reports; boot and gameplay
+are the owner's own confirmations, made after the report was written.
+- *Hakuna Matata* (BCAS20062): image one — keyed ISO, readback match, **matched Redump entry
+  37220**, but did not launch (`8002B603`). Image two — fresh keyed ISO, readback match, not
+  compared against Redump; launched after its game data was provisioned separately (a PC-assisted
+  preparation, then natively by a title-specific prototype not included in this repository).
+- *Prince of Persia* (BLUS30214): keyed ISO, 2 parts, 20:49, readback match. Owner: booted and the
+  game's own installation started (video). Installation completion, gameplay and a Redump
+  comparison are not confirmed.
+- *MotorStorm* (BCES00006), second run: keyed ISO, 15,545,663,488 bytes in 1:00:07.593, zero read
+  errors or retries, readback match, published, disc ejected. Owner: booted (photograph).
+  Gameplay and a Redump comparison are not confirmed. (The first run, an earlier build's logical
+  copy, was structurally unplayable and deliberately not published.)
+- *Ridge Racer 7* (BCES00009): Preserve RAW of all 4,030,432 sectors with no key, then Create ISO
+  from RAW with no further disc read; readback match at both stages. Owner: launched and played,
+  works normally. No Redump comparison (the RAW block-hash fingerprint is not a Redump digest).
+- *Midway Arcade Origins* (BLUS31083): logical JB-folder recovery, 47 files, 193,299,161 bytes,
+  readback match, published. Owner: launched and played.
 
 ### Known limitations at this snapshot
 See the README's "Known limitations" section. In short: there is no automatic fallback into
 Preserve RAW yet when a direct ISO acquisition hits a persistently unreadable sector with no key
 available; dual-layer (BD-50) PS3 discs are untested on hardware; firmware/CFW/HEN compatibility
-beyond the one console this has run on is unverified; boot/gameplay is unconfirmed for every
-title above except Hakuna Matata, whose boot used the separate prototype noted above.
+beyond the one console this has run on is unverified; Redump comparison is outstanding for every
+title above except Hakuna Matata's image one.
 
 ---
 

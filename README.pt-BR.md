@@ -38,24 +38,25 @@ estabelecido.
 **Create a playable backup** é a única ação que a maioria dos donos precisa. Insira o disco,
 escolha um destino, aperte X. O Lazarus:
 
-1. **Identifica o disco** — lê seus cabeçalhos no próprio disco (sem precisar de chave) para
-   distinguir um disco de PS3 lógico — sem nenhum conteúdo criptografado na própria mídia — de um
-   com conteúdo criptografado, e para confirmar que é mesmo um disco de jogo de PS3.
+1. **Identifica o disco** — lê os cabeçalhos dos arquivos que a montagem normal de disco do
+   console expõe (sem precisar de chave) para saber se essa montagem apresenta o conteúdo do jogo
+   como texto claro utilizável (um disco **lógico**, neste documento) ou ainda criptografado, e
+   para confirmar que é mesmo um disco de jogo de PS3. "Lógico" descreve o que o GameOS expõe
+   pela montagem; não significa que o disco físico em si não seja criptografado.
 2. **Escolhe automaticamente o caminho mais simples que funcione:**
-   - Um disco **lógico** (sem conteúdo criptografado) é lido e colocado diretamente — nenhuma
-     chave é procurada ou exigida.
-   - Um disco com conteúdo criptografado é primeiro verificado contra uma das chaves do próprio
-     dono (veja [Chaves de disco](#chaves-de-disco-são-fornecidas-pelo-dono) abaixo). Se uma chave
-     compatível for encontrada, o Lazarus descriptografa durante a aquisição com sua própria
-     implementação de AES-128 e produz uma ISO jogável diretamente — o console nunca é chamado
-     para descriptografar nada em nome do Lazarus.
-   - Se nenhuma chave compatível for encontrada, o Lazarus recorre a uma cópia **lógica** do
-     sistema de arquivos do próprio disco, lida através da montagem normal de disco do console.
-     Qualquer conteúdo que esteja criptografado no disco continua como bytes criptografados nessa
-     cópia — o console não o descriptografa para essa leitura, e o Lazarus não pede isso a ele. Se
-     essa cópia não for jogável (porque o conteúdo protegido continua criptografado), **o Lazarus
-     avisa antes de fazer qualquer coisa** e pede para o dono confirmar antes de continuar — ele
-     nunca devolve silenciosamente algo que parece pronto mas não vai iniciar.
+   - Um disco **lógico** é copiado arquivo por arquivo a partir da montagem e colocado
+     diretamente — nenhuma chave é procurada ou exigida.
+   - Um disco cujo conteúdo a montagem ainda apresenta criptografado é primeiro verificado contra
+     uma das chaves do próprio dono (veja [Chaves de disco](#chaves-de-disco-são-fornecidas-pelo-dono)
+     abaixo). Se uma chave compatível for encontrada, o Lazarus lê os setores do disco e os
+     descriptografa durante a aquisição com sua própria implementação de AES-128 e essa chave,
+     produzindo uma ISO jogável diretamente.
+   - Se nenhuma chave compatível for encontrada, o Lazarus recorre a uma cópia **lógica** do que a
+     montagem expõe. O que a montagem ainda apresenta criptografado continua criptografado nessa
+     cópia; o Lazarus não pede nenhuma descriptografia além da montagem comum do console. Se essa
+     cópia não for jogável, **o Lazarus avisa antes de fazer qualquer coisa** e pede para o dono
+     confirmar antes de continuar — ele nunca devolve silenciosamente algo que parece pronto mas
+     não vai iniciar.
 3. **Verifica no processo.** Toda aquisição termina com uma releitura obrigatória: o Lazarus relê
    o que acabou de gravar no destino e compara, bloco a bloco, com o que registrou durante a
    aquisição. Um resultado só é reportado como completo depois que essa releitura passa.
@@ -79,7 +80,8 @@ envelhecendo não se perca enquanto uma chave ainda está sendo procurada.
 
 - Setores ilegíveis são registrados em um mapa persistente, em vez de serem adivinhados ou
   preenchidos; uma preservação RAW nunca é apresentada como uma imagem completa até que todo
-  setor dela tenha realmente sido lido (ou o dono aceite explicitamente uma lacuna documentada).
+  setor dela tenha realmente sido lido. Uma preservação incompleta continua marcada como
+  incompleta, e o Create ISO from RAW a recusa.
 - Uma etapa posterior, **Create ISO from RAW**, converte uma preservação RAW completa em uma ISO
   jogável assim que uma chave compatível estiver disponível — sem nunca precisar tocar no disco
   de novo.
@@ -135,33 +137,45 @@ adaptativa, mapa persistente de setores ruins, retomável, releitura obrigatóri
 RAW; uma opção de ejetar o disco após a recuperação (ligada por padrão); tratamento de
 queda/cancelamento/retomada em todos os caminhos acima; seleção de destino.
 
-**Validado em hardware (2026-12-14 a 2026-12-15), no próprio console e discos do dono:**
-- *Hakuna Matata* (BCAS20062) — disco criptografado, chave fornecida pelo dono, aquisição de ISO
-  com chave **COMPLETA** e com releitura verificada de forma independente pelo próprio motor de
-  produção do Lazarus. Iniciar o jogo exigiu um passo além do Lazarus em si: um protótipo
-  separado, não incluído neste repositório (veja **Sem assistente de instalação automático**,
-  abaixo), publicou essa mesma imagem como dado de jogo do console, e foi essa cópia publicada
-  que iniciou no console — a aquisição do Lazarus e o passo de boot são dois mecanismos
-  diferentes, e só o primeiro faz parte deste repositório.
-- *Prince of Persia* (BLUS30214) — disco criptografado, chave fornecida pelo dono, aquisição de
-  ISO com chave **COMPLETA**. A comparação independente contra a Redump da imagem resultante é
-  uma tarefa pendente do dono (veja [Limitações conhecidas](#limitações-conhecidas)). Boot/
-  jogabilidade: ainda não confirmados.
-- *Ridge Racer 7* (BCES00009) — disco criptografado, chave fornecida pelo dono: Preserve RAW
-  **COMPLETO** (todos os setores lidos, releitura verificada), depois Create ISO from RAW
-  **COMPLETO** a partir dessa preservação, sem reler o disco, chave compatível encontrada,
-  releitura verificada. Boot/jogabilidade: ainda não confirmados.
+**Resultados em hardware (2026-12-13 a 2026-12-15), no próprio console e discos do dono.** Cada
+execução usou o build de desenvolvimento do dia, não necessariamente o commit-base `0c34e02` (veja
+[BUILD.md](BUILD.md)). Aquisição e releitura vêm dos próprios relatórios do Lazarus; **boot e
+jogabilidade são confirmações do próprio dono**, feitas no console depois que o relatório foi
+gravado (o `playability=UNTESTED` de um relatório descreve o estado no fim da execução, não
+depois).
+
+| Título | O que o Lazarus fez | Verificação do próprio Lazarus | Referência independente | Boot / jogabilidade (dono) |
+|---|---|---|---|---|
+| *Hakuna Matata* (BCAS20062), imagem um | Aquisição de ISO com chave, 5 partes | Releitura bate | **Bate com a Redump** (entrada 37220) | Não iniciou (`8002B603`) |
+| *Hakuna Matata* (BCAS20062), imagem dois | Nova aquisição de ISO com chave, 5 partes | Releitura bate | Não comparada | Iniciou depois que seus dados de jogo foram providenciados separadamente (veja abaixo) |
+| *Prince of Persia* (BLUS30214) | Aquisição de ISO com chave, 2 partes, 20:49 | Releitura bate | Ainda não comparada | Iniciou; a instalação do próprio jogo começou (vídeo do dono). Conclusão da instalação e jogabilidade não confirmadas |
+| *MotorStorm* (BCES00006), segunda execução | Aquisição de ISO com chave, 15.545.663.488 bytes, 1:00:07.593, zero erros de leitura ou retentativas; publicada e disco ejetado automaticamente | Releitura bate | Ainda não comparada | Iniciou (foto do dono). Jogabilidade não confirmada |
+| *Ridge Racer 7* (BCES00009) | Preserve RAW (todos os 4.030.432 setores, sem chave), depois Create ISO from RAW sem nova leitura do disco | Releitura bate nas duas etapas | Ainda não comparada (o fingerprint de hashes de bloco do manifesto RAW não é um digest da Redump) | Iniciado e jogado; funciona normalmente |
+| *Midway Arcade Origins* (BLUS31083) | Recuperação lógica em pasta JB, 47 arquivos, 193.299.161 bytes, publicada | Releitura bate | Não comparada | Iniciado e jogado |
+
+Notas sobre a tabela:
+- **Hakuna Matata** é o motivo de aquisição e inicialização serem mantidas separadas. A imagem um
+  é a imagem verificada de forma independente — e mesmo assim não iniciou, porque a instalação de
+  primeira execução dos dados do próprio jogo falhou. A imagem dois só iniciou depois que esses
+  dados de jogo foram providenciados separadamente: primeiro com uma preparação assistida por PC,
+  depois nativamente no PS3 por um protótipo específico do título que **não está incluído neste
+  repositório** (veja **Sem assistente de instalação automático**, abaixo). O boot de nenhuma das
+  duas imagens é algo que este repositório faz sozinho.
+- A *primeira* tentativa de **MotorStorm**, uma cópia lógica de um build anterior, verificou cada
+  byte copiado, mas era estruturalmente não jogável e deliberadamente não foi publicada; essa
+  execução é o motivo de o motor atual checar a estrutura e encaminhar esses discos para uma ISO
+  com chave. O resultado na tabela é o da segunda execução.
 
 **Ainda não validado em hardware:** o fallback automático para RAW diante de um setor
 persistentemente ilegível em um disco sem chave compatível (ainda não implementado — uma
-capacidade planejada, não atual); aquisição de disco de camada dupla (BD-50) especificamente (a
-aquisição não trata a contagem de camadas como caso especial, mas nenhum disco BD-50 foi testado
-em hardware ainda); boot/jogabilidade de qualquer título acima exceto Hakuna Matata, cujo boot
-usou o protótipo separado descrito acima, não este motor sozinho.
+capacidade planejada, não atual); recuperação através de setores permanentemente ilegíveis em um
+disco físico; aquisição de disco de camada dupla (BD-50) especificamente (a aquisição não trata a
+contagem de camadas como caso especial, mas nenhum disco BD-50 foi testado em hardware ainda);
+qualquer correspondência independente com a Redump além da imagem um de Hakuna Matata.
 
-O Lazarus 1.0 é voltado só para o PS3 e, até agora, para a evidência de hardware de um único
-console, como listado acima. Veja [Limitações conhecidas](#limitações-conhecidas) para tudo que
-ainda está pendente.
+O Lazarus 1.0 é voltado só para o PS3, com a evidência de hardware de um único console até agora,
+como listado acima. Nenhuma taxa geral de sucesso decorre desses resultados. Veja
+[Limitações conhecidas](#limitações-conhecidas) para tudo que ainda está pendente.
 
 ## Firmware e hardware suportados
 

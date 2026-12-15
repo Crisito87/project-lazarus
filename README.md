@@ -37,23 +37,24 @@ honestly, and say plainly what is and is not established.
 **Create a playable backup** is the one action most owners need. Insert the disc, choose a
 destination, press X. Lazarus:
 
-1. **Identifies the disc** — reads its on-disc headers (no key needed) to tell a plain, logical
-   PS3 disc — one with no encrypted content on the media itself — from one with encrypted
-   content, and to confirm it is a PS3 game disc at all.
+1. **Identifies the disc** — reads the headers of the files the console's normal disc mount
+   exposes (no key needed) to tell whether that mount presents the game's content as usable
+   plaintext (a **logical** disc, in this document) or still encrypted, and to confirm it is a PS3
+   game disc at all. "Logical" describes what GameOS exposes through its mount; it does not mean
+   the physical disc itself is unencrypted.
 2. **Picks the simplest path that will work, automatically:**
-   - A **logical** disc (no encrypted content) is read and placed directly — no key is ever
-     searched for or required.
-   - A disc with encrypted content is first checked for one of the owner's own disc keys
-     (see [Disc keys](#disc-keys-are-supplied-by-the-owner) below). If a fitting key is found,
-     Lazarus decrypts during acquisition with its own AES-128 implementation and produces a
-     playable ISO directly — the console is never asked to decrypt anything on Lazarus's behalf.
-   - If no fitting key is found, Lazarus falls back to a **logical** copy of the disc's own
-     filesystem, read through the console's normal disc mount. Any content that is encrypted on
-     the disc stays encrypted bytes in that copy — the console does not decrypt it for this
-     read, and Lazarus does not ask it to. If that copy would not be playable (because key
-     content stays encrypted), **Lazarus says so before doing anything else** and asks the owner
-     to confirm before continuing — it never silently hands back something that looks finished
-     but will not boot.
+   - A **logical** disc is copied file by file from the mount and placed directly — no key is
+     ever searched for or required.
+   - A disc whose content the mount still presents encrypted is first checked for one of the
+     owner's own disc keys (see [Disc keys](#disc-keys-are-supplied-by-the-owner) below). If a
+     fitting key is found, Lazarus reads the disc's sectors and decrypts them during acquisition
+     with its own AES-128 implementation and that key, producing a playable ISO directly.
+   - If no fitting key is found, Lazarus falls back to a **logical** copy of what the mount
+     exposes. Whatever the mount still presents encrypted stays encrypted in that copy; Lazarus
+     does not request any decryption beyond the console's ordinary mount. If that copy would not
+     be playable, **Lazarus says so before doing anything else** and asks the owner to confirm
+     before continuing — it never silently hands back something that looks finished but will not
+     boot.
 3. **Verifies as it goes.** Every acquisition ends with a mandatory readback: Lazarus re-reads
    what it just wrote to the destination and compares it, block by block, against what it
    recorded while acquiring. A result is only ever reported as complete after that readback
@@ -65,7 +66,7 @@ destination, press X. Lazarus:
   destination needs it. This is what "Create a playable backup" produces for an encrypted disc
   with a fitting key.
 - **JB folder** — the disc's own file tree, placed directly under `GAMES` in the shape a PS3
-  reads natively. This is what "Create a playable backup" produces for a plain, logical disc —
+  reads natively. This is what "Create a playable backup" produces for a logical disc —
   no conversion, no intermediate format, one read and one placement.
 
 ### RAW preservation (no key required)
@@ -77,7 +78,7 @@ so the one chance to read a failing or aging disc is not lost while a key is sti
 
 - Unreadable sectors are recorded in a persistent map rather than guessed at or filled in; a RAW
   preservation is never presented as a complete image until every sector in it has actually been
-  read (or the owner explicitly accepts a documented gap).
+  read. An incomplete preservation stays marked incomplete, and Create ISO from RAW refuses it.
 - A later **Create ISO from RAW** step converts a completed RAW preservation into a playable ISO
   once a fitting key is available — without ever touching the disc again.
 - Preservation can be interrupted and resumed; nothing already verified is re-read.
@@ -130,29 +131,42 @@ unplayable-copy confirmation prompt; Preserve RAW (adaptive retry, persistent ba
 resumable, mandatory readback); Create ISO from RAW; an eject-after-recovery toggle (on by
 default); crash/cancel/resume handling across every path above; destination selection.
 
-**Hardware-validated (2026-12-14 to 2026-12-15), on the owner's own console and discs:**
-- *Hakuna Matata* (BCAS20062) — encrypted disc, owner-supplied key, keyed ISO acquisition
-  **COMPLETE** and independently readback-verified by Lazarus's own production engine. Booting it
-  required a second step beyond Lazarus itself: a separate, not-included prototype (see
-  **No automatic installation assistant**, below) published that same image as console game
-  data, and *that* published copy is what started on the console — Lazarus's own acquisition and
-  the boot step are two different mechanisms, and only the first ships in this repository.
-- *Prince of Persia* (BLUS30214) — encrypted disc, owner-supplied key, keyed ISO acquisition
-  **COMPLETE**. Independent Redump comparison of the resulting image is an outstanding owner task
-  (see [Known limitations](#known-limitations)). Boot/gameplay: not yet confirmed.
-- *Ridge Racer 7* (BCES00009) — encrypted disc, owner-supplied key: Preserve RAW **COMPLETE**
-  (all sectors read, readback-verified), then Create ISO from RAW **COMPLETE** from that
-  preservation with no further disc read, key matched, readback-verified. Boot/gameplay: not yet
-  confirmed.
+**Hardware results (2026-12-13 to 2026-12-15), on the owner's own console and discs.** Each run
+used the development build of its day, not necessarily the `0c34e02` baseline (see
+[BUILD.md](BUILD.md)). Acquisition and readback come from Lazarus's own reports; **boot and
+gameplay are the owner's own confirmations**, made on the console after the report was written
+(a report's `playability=UNTESTED` describes the state at the end of the run, not afterwards).
+
+| Title | What Lazarus did | Lazarus's own verification | Independent reference | Boot / gameplay (owner) |
+|---|---|---|---|---|
+| *Hakuna Matata* (BCAS20062), image one | Keyed ISO acquisition, 5 parts | Readback match | **Matched Redump** (entry 37220) | Did not launch (`8002B603`) |
+| *Hakuna Matata* (BCAS20062), image two | Fresh keyed ISO acquisition, 5 parts | Readback match | Not compared | Launched once its game data had been provisioned separately (see below) |
+| *Prince of Persia* (BLUS30214) | Keyed ISO acquisition, 2 parts, 20:49 | Readback match | Not yet compared | Booted; the game's own installation started (owner's video). Installation completion and gameplay not confirmed |
+| *MotorStorm* (BCES00006), second run | Keyed ISO acquisition, 15,545,663,488 bytes, 1:00:07.593, zero read errors or retries; published and disc ejected automatically | Readback match | Not yet compared | Booted (owner's photograph). Gameplay not confirmed |
+| *Ridge Racer 7* (BCES00009) | Preserve RAW (all 4,030,432 sectors, no key), then Create ISO from RAW with no further disc read | Readback match at both stages | Not yet compared (the RAW manifest's block-hash fingerprint is not a Redump digest) | Launched and played; works normally |
+| *Midway Arcade Origins* (BLUS31083) | Logical JB-folder recovery, 47 files, 193,299,161 bytes, published | Readback match | Not compared | Launched and played |
+
+Notes on the table:
+- **Hakuna Matata** is why acquisition and launch are kept apart. Image one is the independently
+  verified image — and it still did not launch, because the game's first-launch installation of
+  its own game data failed. Image two launched only after that game data was provisioned
+  separately: first with a PC-assisted preparation, then natively on the PS3 by a title-specific
+  prototype that is **not included in this repository** (see **No automatic installation
+  assistant**, below). Neither image's launch is something this repository does by itself.
+- **MotorStorm**'s *first* attempt, an earlier build's logical copy, verified every byte it
+  copied but was structurally unplayable and was deliberately not published; that run is the
+  reason the current engine checks structure and routes such discs to a keyed ISO. The result in
+  the table is the second run.
 
 **Not yet hardware-validated:** the automatic RAW fallback for a persistently unreadable sector on
-a disc with no fitting key (not yet implemented — a planned, not current, capability); dual-layer
-(BD-50) PS3 disc acquisition specifically (acquisition does not special-case layer count, but no
-BD-50 disc has been tested on hardware yet); boot/gameplay for any title above except Hakuna
-Matata, whose boot used the separate prototype described above, not this engine alone.
+a disc with no fitting key (not yet implemented — a planned, not current, capability); recovery
+through permanently unreadable sectors on a physical disc; dual-layer (BD-50) PS3 disc
+acquisition specifically (acquisition does not special-case layer count, but no BD-50 disc has
+been tested on hardware yet); any independent Redump match other than Hakuna Matata's image one.
 
-Lazarus 1.0 targets the PS3 only and on one console's worth of hardware evidence so far, as
-listed above. See [Known limitations](#known-limitations) for everything still outstanding.
+Lazarus 1.0 targets the PS3 only, on one console's worth of hardware evidence so far, as listed
+above. No general success rate follows from these results. See
+[Known limitations](#known-limitations) for everything still outstanding.
 
 ## Supported firmware and hardware
 
