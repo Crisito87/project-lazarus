@@ -7,7 +7,10 @@ labels: bug
 
 **Do not paste:** a disc key, a dump/image/file from a game disc, a console serial/IDPS/PSID, or
 any part of `LAZARUS/KEYS`. Describe what happened in words; a `LAZARUS_*.txt` run report with
-hashes/sizes only (no file content) is fine to attach.
+hashes/sizes only (no file content) is fine to attach, but check it first — the report's
+`key_file=` line is a path, not a key, but it can still contain your key file's own filename and,
+if the key lives on HDD/USB under a personal folder name, part of that path too. Redact anything
+there you wouldn't want public.
 
 ## Where
 - [ ] Host regression suite (`make -f Makefile.lazarus.host ...`)

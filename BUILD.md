@@ -4,9 +4,12 @@ Two separate builds: a **host regression suite** (no PS3 toolchain needed, runs 
 and the **real PS3 package** (needs the pinned PSL1GHT toolchain, built once in a container).
 
 Everything below was re-verified from this exact repository tree, with no other source present,
-immediately before this baseline was prepared. The resulting PS3 ELF is byte-for-byte identical
-(SHA-256 `f4dc6e21d7c08ff336b6af9f9c8216d7bd6b09d5b892b4a403117dae6400a27c`) to the build this
-project's hardware results were produced from.
+at commit `0c34e02` (SHA-256 of the resulting PS3 ELF: `375516842175e3b9c943917a2b51d77a4840dd44108f7c06a42ec71945022355`;
+69/69 host-simulator scenarios passing). **This is the current production baseline, not the exact
+binary every hardware result below was produced from** — this project's hardware results (see
+[README.md](README.md#status-of-this-snapshot)) were gathered across several builds as the engine
+developed, several of them predating this baseline. Each hardware result records its own build
+where that is known; do not assume a result used this exact ELF unless it says so.
 
 ## 1. Host regression suite
 
@@ -33,7 +36,7 @@ binary (`aes_test`), then runs the full suite:
 - `test_lazarus_playable.py` — the unplayable-copy confirmation prompt, elapsed-time reporting
 - `test_lazarus_scenarios.py` — every disc/key/destination combination end to end
 
-All 68 scenarios across these files must pass (`[exited with code 0]`). `OUT` must be a new,
+All 69 scenarios across these files must pass (`[exited with code 0]`). `OUT` must be a new,
 empty, absolute path — the Makefile creates it and refuses to reuse an existing one.
 
 Optional, not run by default (compares the current source against a pinned earlier commit for
@@ -107,6 +110,11 @@ LZ_BUILD=/path/to/a/build/area env/lz-docker.sh bash -c \
 
 Expect `603 present: False | 864 present: False` and `CLEAN: no forbidden syscalls (603/864)` at
 the end. The tool is offline and read-only: it only parses the disassembly text piped into it.
+
+This proves the absence of exactly those two syscalls, nothing more general. The full printed
+list will include others that are expected and fine — notably 616, the single, fixed, non-data
+eject (`START STOP UNIT`) issued after "Create a playable backup" ends complete (see
+`CONTRIBUTING.md`, rule 3). Seeing 616 in the list is normal, not a finding.
 
 ## 3. Generated assets (only if you need to regenerate them)
 

@@ -5,8 +5,10 @@ title: "Recovery result: <game title / region, short>"
 labels: hardware-result
 ---
 
-**Do not paste:** a disc key, the image/dump itself, or a console serial/IDPS/PSID. This template
-only asks for sizes, hashes, outcomes and messages — never disc content.
+**Do not paste:** a disc key, the image/dump itself, a console serial/IDPS/PSID, a raw log or
+report file, or a screenshot of one. This template only asks for sizes, hashes, outcomes and
+messages — never disc content. If you do quote a message verbatim, check it first for a key
+file's path/filename or your own OS username in a path, and remove it.
 
 ## Disc
 - Title, region (e.g. "Prince of Persia, US"):

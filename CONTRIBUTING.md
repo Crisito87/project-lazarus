@@ -14,7 +14,8 @@ These apply to every change, without exception, and are not a style preference:
    their own `LAZARUS/KEYS` folder. Lazarus never derives, extracts or stores a key itself.
 3. **No write operations against optical media or the drive.** No `WRITE*`, `FORMAT`,
    `MODE SELECT`, `WRITE BUFFER`, and never syscall 603. The one authorized exception is a single,
-   fixed eject command (`START STOP UNIT`) after "Create a playable backup" ends complete.
+   fixed, non-data eject command (`START STOP UNIT` via syscall 616) after "Create a playable
+   backup" ends complete, and only there — it carries no payload and performs no other operation.
 4. **No automatic deployment to a console.** Builds are installed by hand.
 5. **No disc-authentication syscall.** Never call syscall 864 or a vendor/key ATAPI command
    (`REPORT KEY`/`SEND KEY`, `0xA3`/`0xA4`, `0xE0`-`0xFF`).
@@ -23,8 +24,11 @@ These apply to every change, without exception, and are not a style preference:
    issue templates for how to describe a problem without attaching protected content.
 
 Every PS3 build is checked against (1)-(5) mechanically: see `tools/lz_syscall_inventory.py` and
-`BUILD.md` §2.3. A change that needs a new syscall should say so explicitly in its description, so
-the reviewer knows to look.
+`BUILD.md` §2.3. That tool only flags syscalls 603 and 864 as forbidden; it also prints every other
+syscall number it finds, including 616 (the eject above), for the reviewer to read, but a clean
+run proves the absence of exactly those two syscalls — nothing more general about the binary's
+behavior. A change that needs a new syscall should say so explicitly in its description, so the
+reviewer knows to look.
 
 ## Recovery cost must be proportional to the difficulty of the disc
 
@@ -52,9 +56,23 @@ disc), not just checked for correctness. `make -f Makefile.lazarus.host ... perf
 
 ## Hardware testing
 
-Only the project owner runs builds on a physical PS3. A pull request or issue can propose a
-change and show host-simulator evidence for it, but a hardware result is recorded separately, by
-the owner, and is never asserted on someone else's behalf.
+Hardware results from anyone with a PS3 and their own legitimately owned discs are welcome and
+useful — this project has one console's worth of hardware evidence, and more consoles, firmware
+versions and discs are exactly what it needs next. A pull request or issue can propose a change
+and show host-simulator evidence for it; a hardware result (yours or the owner's) is always
+attributed to whoever actually ran it and is never asserted on someone else's behalf.
+
+**Before sharing a hardware report, sanitize it.** Lazarus's own reports and logs do not contain
+disc keys, but the *path* to your key file, its filename, or the disc's own license label can
+still end up in a pasted log line, a screenshot, or a file path you copy in — and a file path can
+contain your own system username. Check for and remove:
+- The filename or path of any `.dkey`/`.key`/`.txt` key file (e.g. `/dev_hdd0/.../KEYS/mykeys.txt`).
+- A disc's own internal label string, if it happens to include something you'd rather not publish.
+- Your own OS username or home-directory path, if it appears in a path you're pasting from a PC.
+- Anything else personally identifying that isn't needed to describe the result.
+
+The issue templates below are written to avoid asking for any of this in the first place; fill
+them in rather than attaching a raw log, a full report file, or a screenshot of one.
 
 ## Reporting a bug or a hardware result
 

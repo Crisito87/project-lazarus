@@ -4,10 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-style, newest f
 when the decision/change was made, not a calendar release date — this project has not shipped a
 public, versioned release yet.
 
-## [Unreleased]
+## [1.0] - 2026-12-15
 
-Private pre-1.0 snapshot, baseline commit `0c34e02`. Not yet hardware-validated: Preserve RAW,
-Create ISO from RAW, automatic RAW fallback (not yet implemented), dual-layer discs.
+Baseline commit `0c34e02`. This repository remains private until the owner explicitly authorizes
+publication. Not yet hardware-validated: the automatic RAW fallback (not yet implemented),
+dual-layer (BD-50) discs, and boot/gameplay for anything beyond Hakuna Matata's boot — which used
+a separate, not-included GD-provisioning prototype, not this engine alone.
 
 ### Added
 - **Create a playable backup**: the single main-menu action that automatically identifies a disc,
@@ -39,20 +41,28 @@ Create ISO from RAW, automatic RAW fallback (not yet implemented), dual-layer di
   its file-placement profile automatically from an existing install. Neither is included in this
   repository or part of 1.0; both are deferred to a future, separate development effort.
 
-### Hardware-validated
-- *Hakuna Matata* (BCAS20062): keyed ISO acquisition complete; booted from the published GD.
+### Hardware-validated (2026-12-14 to 2026-12-15)
+- *Hakuna Matata* (BCAS20062): keyed ISO acquisition complete and independently readback-verified
+  by this engine. Booting it used a second, separate step: a not-included GD-provisioning
+  prototype (see [Investigated, not included, deferred](#investigated-not-included-deferred)
+  above) published that image as console game data, and it is that published copy which booted —
+  not an acquisition result from this repository's own code alone.
 - *Prince of Persia* (BLUS30214): keyed ISO acquisition complete. Independent Redump comparison
-  of the resulting image is still an owner task, not yet performed.
+  of the resulting image is still an owner task, not yet performed. Boot/gameplay not yet
+  confirmed.
+- *Ridge Racer 7* (BCES00009): Preserve RAW complete (every sector read, readback-verified), then
+  Create ISO from RAW complete from that preservation with no further disc read, matching key,
+  readback-verified. Boot/gameplay not yet confirmed.
 
 ### Known limitations at this snapshot
-See the README's "Known limitations" section. In short: Preserve RAW and Create ISO from RAW are
-PC-simulator-only so far; there is no automatic fallback into Preserve RAW yet when a direct ISO
-acquisition hits a persistently unreadable sector with no key available; dual-layer PS3 discs are
-untested on hardware; firmware/CFW/HEN compatibility beyond the one console this has run on is
-unverified.
+See the README's "Known limitations" section. In short: there is no automatic fallback into
+Preserve RAW yet when a direct ISO acquisition hits a persistently unreadable sector with no key
+available; dual-layer (BD-50) PS3 discs are untested on hardware; firmware/CFW/HEN compatibility
+beyond the one console this has run on is unverified; boot/gameplay is unconfirmed for every
+title above except Hakuna Matata, whose boot used the separate prototype noted above.
 
 ---
 
 Earlier development (disc diagnostics without acquisition, a separate standalone PS3 Recovery
 proof of concept, and the staged integration into one unified application) predates this
-changelog and is not itemized here; it is preserved in the private development history.
+changelog and is not itemized here.

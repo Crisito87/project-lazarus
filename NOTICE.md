@@ -3,8 +3,7 @@
 Project Lazarus's own source code (everything under `src/unified/`, `src/app/ui.c`, `src/core/`,
 `src/advanced/`, `src/recovery/`) is written from scratch against documented PS3 interfaces. No
 code is copied into this repository from any third-party project. The license for Lazarus's own
-code is the owner's decision and is recorded in `LICENSE`/`DECISIONS.md` once chosen; see the
-review and options below.
+code is the owner's choice, recorded in `LICENSE`; see the review below.
 
 ## What is linked or bundled, and under what license
 
@@ -18,14 +17,13 @@ review and options below.
 ## Reference-only sources (nothing copied, nothing bundled)
 
 These were read for interface/behavior facts during development — e.g. confirming a disc layout
-convention, or comparing a reported syscall — and are cited in the private development history's
-`SOURCES.md`. None of their code is in this repository:
+convention, or comparing a reported syscall. None of their code is in this repository:
 
 - `13xforever/ps3-disc-dumper` (MIT) — PC-side dump/verification tool, read for format reference.
 - `aldostools/Mamba`, `PS3Xploit/PS3HEN`, `aldostools/webMAN-MOD` (all GPL-3.0) — read for
   documented disc-handling interfaces only. **No code from any of these is copied.** Copying code
   from a GPL-3.0 project into this repository would require relicensing under GPL-3.0; Lazarus
-  does not do this, by design (see `src/README` history / `DECISIONS.md` D-005).
+  does not do this, by design.
 - `FlexBy420/pyird` (MIT) — read as a reference IRD validator.
 - Projects read but explicitly **not used as a mechanism** in this repository: `Zarh/ManaGunZ` and
   `RobbedColek/ManaGunZ` (no license file — all rights reserved by default), `bjornwiberg/psx-ripper`
@@ -41,8 +39,8 @@ convention, or comparing a reported syscall — and are cited in the private dev
 
 ## Licensing this repository's own code
 
-**GNU General Public License v3.0 or later**, chosen by the owner (see `LICENSE` and
-`DECISIONS.md` D-040). Every dependency in the table above is permissive (MIT, BSD-2-Clause,
+**GNU General Public License v3.0 or later**, chosen by the owner — see `LICENSE`. Every
+dependency in the table above is permissive (MIT, BSD-2-Clause,
 SIL OFL) and GPL-3.0-compatible, so this choice places no restriction on anything Lazarus links
 against — none of PSL1GHT, ps3toolchain, Terminus Font, or Lato require or forbid any particular
 license for code that merely links against or is rendered by them.

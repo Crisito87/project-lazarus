@@ -13,6 +13,22 @@ build-host/
 .env
 *.local
 
+# Never a disc image, a key, a key catalog, or a real run's own evidence/report — these belong in
+# the owner's private workspace, never in this repository, by the project's own boundaries.
+*.iso
+*.iso.*
+*.raw
+*.raw.*
+*.dkey
+*.key
+LAZARUS_KEYS*
+REPORT-*.txt
+PUBLISHED.LZU
+JOB.LZU
+MANIFEST.TXT
+RAW.MAP
+RAW.LZW
+
 # Python
 __pycache__/
 *.pyc

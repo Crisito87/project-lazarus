@@ -7,8 +7,9 @@ game discs that a console is failing to read or boot — most often with the gen
 80010514** — into a verified, playable backup, without altering the console's firmware or
 bypassing authentication.
 
-This is a private, pre-1.0 snapshot (baseline commit `6a6a279`). It is shared for review and
-feedback, not as a finished public release. See [Status](#status-of-this-snapshot) below.
+This is Project Lazarus 1.0, at commit `0c34e02`. The repository stays private until the owner
+explicitly authorizes publication; nothing below changes that. See
+[Status](#status-of-this-snapshot) for exactly what has, and has not, been hardware-validated.
 
 ## Why Lazarus exists
 
@@ -37,17 +38,22 @@ honestly, and say plainly what is and is not established.
 destination, press X. Lazarus:
 
 1. **Identifies the disc** — reads its on-disc headers (no key needed) to tell a plain, logical
-   PS3 disc from one with encrypted content, and to confirm it is a PS3 game disc at all.
+   PS3 disc — one with no encrypted content on the media itself — from one with encrypted
+   content, and to confirm it is a PS3 game disc at all.
 2. **Picks the simplest path that will work, automatically:**
    - A **logical** disc (no encrypted content) is read and placed directly — no key is ever
      searched for or required.
    - A disc with encrypted content is first checked for one of the owner's own disc keys
-     (see [Disc keys](#disc-keys-are-supplied-by-the-owner) below). If a fitting key is found, Lazarus
-     decrypts during acquisition and produces a playable ISO directly.
+     (see [Disc keys](#disc-keys-are-supplied-by-the-owner) below). If a fitting key is found,
+     Lazarus decrypts during acquisition with its own AES-128 implementation and produces a
+     playable ISO directly — the console is never asked to decrypt anything on Lazarus's behalf.
    - If no fitting key is found, Lazarus falls back to a **logical** copy of the disc's own
-     filesystem. If that copy would not be playable (because key content stays encrypted),
-     **Lazarus says so before doing anything else** and asks the owner to confirm before
-     continuing — it never silently hands back something that looks finished but will not boot.
+     filesystem, read through the console's normal disc mount. Any content that is encrypted on
+     the disc stays encrypted bytes in that copy — the console does not decrypt it for this
+     read, and Lazarus does not ask it to. If that copy would not be playable (because key
+     content stays encrypted), **Lazarus says so before doing anything else** and asks the owner
+     to confirm before continuing — it never silently hands back something that looks finished
+     but will not boot.
 3. **Verifies as it goes.** Every acquisition ends with a mandatory readback: Lazarus re-reads
    what it just wrote to the destination and compares it, block by block, against what it
    recorded while acquiring. A result is only ever reported as complete after that readback
@@ -124,21 +130,29 @@ unplayable-copy confirmation prompt; Preserve RAW (adaptive retry, persistent ba
 resumable, mandatory readback); Create ISO from RAW; an eject-after-recovery toggle (on by
 default); crash/cancel/resume handling across every path above; destination selection.
 
-**Hardware-validated (2026-12-14), on the owner's own console and discs:**
+**Hardware-validated (2026-12-14 to 2026-12-15), on the owner's own console and discs:**
 - *Hakuna Matata* (BCAS20062) — encrypted disc, owner-supplied key, keyed ISO acquisition
-  **COMPLETE**, booted from the published GD on the console.
+  **COMPLETE** and independently readback-verified by Lazarus's own production engine. Booting it
+  required a second step beyond Lazarus itself: a separate, not-included prototype (see
+  **No automatic installation assistant**, below) published that same image as console game
+  data, and *that* published copy is what started on the console — Lazarus's own acquisition and
+  the boot step are two different mechanisms, and only the first ships in this repository.
 - *Prince of Persia* (BLUS30214) — encrypted disc, owner-supplied key, keyed ISO acquisition
   **COMPLETE**. Independent Redump comparison of the resulting image is an outstanding owner task
-  (see [Known limitations](#known-limitations)).
+  (see [Known limitations](#known-limitations)). Boot/gameplay: not yet confirmed.
+- *Ridge Racer 7* (BCES00009) — encrypted disc, owner-supplied key: Preserve RAW **COMPLETE**
+  (all sectors read, readback-verified), then Create ISO from RAW **COMPLETE** from that
+  preservation with no further disc read, key matched, readback-verified. Boot/gameplay: not yet
+  confirmed.
 
-**Not yet hardware-validated:** Preserve RAW and Create ISO from RAW (host-simulator only so far);
-the automatic RAW fallback for a persistently unreadable sector on a disc with no fitting key
-(not yet implemented — a planned, not current, capability); DVD-9/dual-layer acquisition
-specifically (acquisition does not special-case layer count, but no dual-layer disc has been
-tested on hardware yet).
+**Not yet hardware-validated:** the automatic RAW fallback for a persistently unreadable sector on
+a disc with no fitting key (not yet implemented — a planned, not current, capability); dual-layer
+(BD-50) PS3 disc acquisition specifically (acquisition does not special-case layer count, but no
+BD-50 disc has been tested on hardware yet); boot/gameplay for any title above except Hakuna
+Matata, whose boot used the separate prototype described above, not this engine alone.
 
-Lazarus 1.0 targets the PS3 only. It is not declared final until the hardware tests above are
-completed. This snapshot is not that release.
+Lazarus 1.0 targets the PS3 only and on one console's worth of hardware evidence so far, as
+listed above. See [Known limitations](#known-limitations) for everything still outstanding.
 
 ## Supported firmware and hardware
 
@@ -159,12 +173,10 @@ completed. This snapshot is not that release.
   embed any third-party reference database, and a "verified" result from Lazarus is never a
   substitute for that external comparison.
 - **Boot and gameplay are not tested by Lazarus.** See the milestones table above.
-- Preserve RAW and Create ISO from RAW have not yet been exercised on real hardware.
 - There is no automatic fallback from a direct ISO acquisition into Preserve RAW yet when a
   sector is persistently unreadable and no key is available; today that case stops the run with a
   clear message instead.
-- Dual-layer (DVD-9-equivalent, BD-50) PS3 discs are not specially handled or specifically
-  hardware-tested yet.
+- Dual-layer (BD-50) PS3 discs are not specially handled or specifically hardware-tested yet.
 - Disc-key handling depends entirely on the owner already possessing a legitimately obtained key
   for their own disc; Lazarus has no mechanism, planned or otherwise, to obtain one on the
   owner's behalf.
@@ -173,13 +185,47 @@ completed. This snapshot is not that release.
   the console treats it as installed game data was prototyped as a set of separate proofs of
   concept, not included in this repository, and is deferred to a future, separate development
   effort — not a blocker for 1.0, and not part of it. Where a game needs its own first-launch
-  install, that install proceeds exactly as it would from an original disc.
+  install, Lazarus does not guarantee that install succeeds: it hands the owner a verified backup
+  and otherwise stays out of the console's own installation path, which is a separate mechanism
+  Lazarus does not control.
 
 ## Getting started
 
-See [BUILD.md](BUILD.md) to build from source, and the sections above for what each menu item
-does. There is no installer or binary release in this repository yet — see
-[Status](#status-of-this-snapshot).
+There is no installer or pre-built binary release in this repository — see
+[BUILD.md](BUILD.md) to build the `.pkg` from source, and the sections above for what each menu
+item does.
+
+### Installing the built package
+
+- On custom firmware, "Install Package Files" from the XMB installs `lazarus_unified.pkg`
+  directly, and it then launches like any other XMB item.
+- On HEN with stock firmware, the XMB itself does not install or show an unsigned package; you
+  need a **backup/game manager already installed on the console** (e.g. webMAN MOD, multiMAN) to
+  install and launch it. This is a general property of running unsigned homebrew on HEN, not
+  anything specific to Lazarus — if you already run other homebrew this way, the same path
+  applies here.
+- Either way, Lazarus is a self-contained PS3 application: it makes no firmware change and
+  installs no payload of its own (see [Execution boundaries](CONTRIBUTING.md) for the exact
+  rules it is held to).
+
+### Choosing a destination
+
+- Lazarus writes to either the console's own internal hard drive or an attached USB drive,
+  whichever you pick at the start of a run — it does not require a specific one.
+- A USB destination must be FAT32-formatted (the PS3's own requirement for external storage, not
+  something Lazarus adds), which is also why ISO output is split into under-4-GiB parts.
+- Either destination needs enough free space for the disc's full size up front — Preserve RAW and
+  a logical/keyed ISO acquisition are both roughly disc-sized; there is no partial-space mode.
+- A disc key, if the disc needs one, is read from a `LAZARUS/KEYS` folder on whichever
+  destination (HDD or USB) you have it on — see [Disc keys](#disc-keys-are-supplied-by-the-owner).
+
+### The limits of what Lazarus's own verification tells you
+
+Lazarus's mandatory readback (see the milestones table above) tells you the bytes it wrote match
+the bytes it read from your disc — nothing more. It is not a substitute for comparing the result
+against an independent, trusted reference such as Redump, and it says nothing about whether the
+backup will boot or play correctly; both of those are for the owner to confirm separately, on
+their own console, as described in that table.
 
 ## Documentation
 
