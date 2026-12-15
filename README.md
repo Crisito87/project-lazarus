@@ -138,12 +138,8 @@ the automatic RAW fallback for a persistently unreadable sector on a disc with n
 specifically (acquisition does not special-case layer count, but no dual-layer disc has been
 tested on hardware yet).
 
-**Out of scope for this snapshot by design** (see [Known limitations](#known-limitations)):
-experimental PS2 disc support and PS1/PS2 CD-ROM research both exist as separate, isolated
-research branches and are intentionally **excluded from this repository**.
-
-Lazarus 1.0 is not declared final until the hardware tests above are completed. This snapshot is
-not that release.
+Lazarus 1.0 targets the PS3 only. It is not declared final until the hardware tests above are
+completed. This snapshot is not that release.
 
 ## Supported firmware and hardware
 
@@ -174,8 +170,6 @@ not that release.
   for their own disc; Lazarus has no mechanism, planned or otherwise, to obtain one on the
   owner's behalf.
 - Firmware/CFW/HEN compatibility beyond the one console this has run on is unverified.
-- PS1 and PS2 disc support (CD and DVD) is research-stage work on separate, excluded branches —
-  not present in this repository and not part of Lazarus 1.0.
 
 ## Getting started
 

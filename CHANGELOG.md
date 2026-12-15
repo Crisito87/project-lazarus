@@ -43,12 +43,6 @@ acquisition hits a persistently unreadable sector with no key available; dual-la
 untested on hardware; firmware/CFW/HEN compatibility beyond the one console this has run on is
 unverified.
 
-### Excluded from this repository
-Two research efforts exist on separate, isolated branches and are intentionally not part of this
-release: experimental PS2 DVD-ROM support, and an evaluation of PS1/PS2 recovery feasibility more
-broadly (including why PS1/PS2 CD-ROM support specifically is currently architecturally blocked
-under this project's firmware/kernel-patch restriction). Both remain private, local-only research.
-
 ---
 
 Earlier development (disc diagnostics without acquisition, a separate standalone PS3 Recovery

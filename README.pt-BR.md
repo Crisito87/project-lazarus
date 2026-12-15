@@ -146,12 +146,8 @@ sem chave compatível (ainda não implementado — uma capacidade planejada, nã
 DVD-9/camada dupla especificamente (a aquisição não trata a contagem de camadas como caso
 especial, mas nenhum disco de camada dupla foi testado em hardware ainda).
 
-**Fora do escopo deste recorte, por decisão:** suporte experimental a disco de PS2 e a pesquisa de
-CD-ROM de PS1/PS2 existem como branches de pesquisa separados e isolados, e são intencionalmente
-**excluídos deste repositório**.
-
-O Lazarus 1.0 não é declarado final até que os testes de hardware acima sejam concluídos. Este
-recorte não é essa versão.
+O Lazarus 1.0 é voltado só para o PS3. Ele não é declarado final até que os testes de hardware
+acima sejam concluídos. Este recorte não é essa versão.
 
 ## Firmware e hardware suportados
 
@@ -184,8 +180,6 @@ recorte não é essa versão.
   obter uma em nome do dono.
 - A compatibilidade com firmware/CFW/HEN além do único console em que isso já rodou não está
   verificada.
-- Suporte a disco de PS1 e PS2 (CD e DVD) é trabalho em estágio de pesquisa, em branches
-  separados e excluídos — não está presente neste repositório e não faz parte do Lazarus 1.0.
 
 ## Para começar
 
