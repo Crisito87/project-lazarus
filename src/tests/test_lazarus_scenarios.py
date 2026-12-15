@@ -61,13 +61,13 @@ print("PASS no disc / not a PS3 disc / unreadable PARAM.SFO: BLOCKED with a spec
 # --- readable disc: JB folder in GAMES, no key needed, no key search
 root, t = case("plain", disc(PLAIN))
 assert "outcome=COMPLETE" in t and "published=YES" in t and "disc_key=" not in t.replace("disc_key=NOT_TRIED", ""), t
-assert (root/f"dev_hdd0/GAMES/{TITLE}-LAZARUS/PS3_GAME/USRDIR/EBOOT.BIN").read_bytes()[:4] == b"SCE\0"
+assert (root/f"dev_hdd0/GAMES/{TITLE}/PS3_GAME/USRDIR/EBOOT.BIN").read_bytes()[:4] == b"SCE\0"
 print("PASS readable disc: JB folder in GAMES, no key search")
 
 # --- undecrypted disc: the key may sit on the HDD or on a USB drive
 for where in ("dev_hdd0", "dev_usb001"):
     root, t = case("key_" + where, lambda r, w=where: (fx.make_disc(r, ENC, T), keys(r, w, OTHERS[:3] + [KEY])))
-    parts = sorted((root/"dev_hdd0/PS3ISO").glob(f"{TITLE}-LAZARUS.iso.*"), key=lambda p: int(p.suffix[1:]))
+    parts = sorted((root/"dev_hdd0/PS3ISO").glob(f"{TITLE}.iso.*"), key=lambda p: int(p.suffix[1:]))
     assert "outcome=COMPLETE" in t and "disc_key=MATCHED" in t and b"".join(p.read_bytes() for p in parts) == PLAIN, (where, t)
 print("PASS undecrypted disc: the key is found on the HDD and on a USB drive; ISO identical to the master")
 

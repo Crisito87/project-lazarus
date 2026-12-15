@@ -269,7 +269,7 @@ text = run(root, "iso2", "W5 " + MENU_RAWISO + "X R W5")
 assert "action=RAW_TO_ISO outcome=COMPLETE" in text and "disc_key=MATCHED" in text and "decrypted_image=PLACED" in text, text
 assert "eject=NOT_TRIED" in text and not (root/"EJECTED").exists(), text
 assert reads("iso2") == [] and not (out/"raw_iso2.reads").exists(), "the drive was read"
-parts = sorted((root/"dev_hdd0/PS3ISO").glob(f"{TITLE}-LAZARUS.iso.*"), key=lambda p: int(p.suffix[1:]))
+parts = sorted((root/"dev_hdd0/PS3ISO").glob(f"{TITLE}.iso.*"), key=lambda p: int(p.suffix[1:]))
 assert len(parts) == NPARTS and b"".join(p.read_bytes() for p in parts) == PLAIN, "ISO differs from the plaintext master"
 assert (j/"image.raw.000").exists()                                                      # the preservation is kept
 no_key_written(root)

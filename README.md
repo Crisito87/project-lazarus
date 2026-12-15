@@ -117,11 +117,12 @@ boots has not necessarily been played through. Say which one you mean.
 
 ## Status of this snapshot
 
-**Implemented and exercised in the PC-side host-simulator regression suite (68/68 passing at this
-commit):** disc identification; automatic logical/encrypted routing; ISO and JB-folder output;
-owner-supplied key search (HDD and USB, de-duplicated); the unplayable-copy confirmation prompt;
-Preserve RAW (adaptive retry, persistent bad-sector map, resumable, mandatory readback); Create ISO
-from RAW; crash/cancel/resume handling across every path above; destination selection.
+**Implemented and exercised in the PC-side host-simulator regression suite (69/69 passing at this
+commit):** disc identification; automatic logical/encrypted routing; ISO and JB-folder output
+named `<game title> [<TITLE_ID>]`; owner-supplied key search (HDD and USB, de-duplicated); the
+unplayable-copy confirmation prompt; Preserve RAW (adaptive retry, persistent bad-sector map,
+resumable, mandatory readback); Create ISO from RAW; an eject-after-recovery toggle (on by
+default); crash/cancel/resume handling across every path above; destination selection.
 
 **Hardware-validated (2026-12-14), on the owner's own console and discs:**
 - *Hakuna Matata* (BCAS20062) — encrypted disc, owner-supplied key, keyed ISO acquisition
@@ -129,8 +130,6 @@ from RAW; crash/cancel/resume handling across every path above; destination sele
 - *Prince of Persia* (BLUS30214) — encrypted disc, owner-supplied key, keyed ISO acquisition
   **COMPLETE**. Independent Redump comparison of the resulting image is an outstanding owner task
   (see [Known limitations](#known-limitations)).
-- An installation-assistant mechanism (three successive proofs of concept) for placing a
-  recovered image so the console treats it as installed game data.
 
 **Not yet hardware-validated:** Preserve RAW and Create ISO from RAW (host-simulator only so far);
 the automatic RAW fallback for a persistently unreadable sector on a disc with no fitting key
@@ -170,6 +169,11 @@ completed. This snapshot is not that release.
   for their own disc; Lazarus has no mechanism, planned or otherwise, to obtain one on the
   owner's behalf.
 - Firmware/CFW/HEN compatibility beyond the one console this has run on is unverified.
+- **No automatic installation assistant.** A native mechanism for placing a recovered image so
+  the console treats it as installed game data was prototyped as a set of separate proofs of
+  concept, not included in this repository, and is deferred to a future, separate development
+  effort — not a blocker for 1.0, and not part of it. Where a game needs its own first-launch
+  install, that install proceeds exactly as it would from an original disc.
 
 ## Getting started
 

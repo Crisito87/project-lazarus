@@ -124,12 +124,13 @@ disco que inicia não foi necessariamente jogado até o fim. Diga qual dos dois 
 
 ## Status deste recorte
 
-**Implementado e exercitado na suíte de regressão do simulador em PC (68/68 passando neste
+**Implementado e exercitado na suíte de regressão do simulador em PC (69/69 passando neste
 commit):** identificação de disco; roteamento automático lógico/criptografado; saída em ISO e em
-pasta JB; busca de chave fornecida pelo dono (HD e USB, sem duplicação); o aviso de confirmação
-antes de uma cópia não jogável; Preserve RAW (retentativa adaptativa, mapa persistente de setores
-ruins, retomável, releitura obrigatória); Create ISO from RAW; tratamento de queda/cancelamento/
-retomada em todos os caminhos acima; seleção de destino.
+pasta JB nomeada `<título do jogo> [<TITLE_ID>]`; busca de chave fornecida pelo dono (HD e USB,
+sem duplicação); o aviso de confirmação antes de uma cópia não jogável; Preserve RAW (retentativa
+adaptativa, mapa persistente de setores ruins, retomável, releitura obrigatória); Create ISO from
+RAW; uma opção de ejetar o disco após a recuperação (ligada por padrão); tratamento de
+queda/cancelamento/retomada em todos os caminhos acima; seleção de destino.
 
 **Validado em hardware (2026-12-14), no próprio console e discos do dono:**
 - *Hakuna Matata* (BCAS20062) — disco criptografado, chave fornecida pelo dono, aquisição de ISO
@@ -137,8 +138,6 @@ retomada em todos os caminhos acima; seleção de destino.
 - *Prince of Persia* (BLUS30214) — disco criptografado, chave fornecida pelo dono, aquisição de
   ISO com chave **COMPLETA**. A comparação independente contra a Redump da imagem resultante é
   uma tarefa pendente do dono (veja [Limitações conhecidas](#limitações-conhecidas)).
-- Um mecanismo de assistente de instalação (três provas de conceito sucessivas) para colocar uma
-  imagem recuperada de forma que o console a trate como dado de jogo instalado.
 
 **Ainda não validado em hardware:** Preserve RAW e Create ISO from RAW (só no simulador até
 agora); o fallback automático para RAW diante de um setor persistentemente ilegível em um disco
@@ -180,6 +179,12 @@ acima sejam concluídos. Este recorte não é essa versão.
   obter uma em nome do dono.
 - A compatibilidade com firmware/CFW/HEN além do único console em que isso já rodou não está
   verificada.
+- **Sem assistente de instalação automático.** Um mecanismo nativo para colocar uma imagem
+  recuperada de forma que o console a trate como dado de jogo instalado foi prototipado como um
+  conjunto de provas de conceito separadas, não incluídas neste repositório, e fica para uma
+  frente de desenvolvimento futura e separada — não é um bloqueador da 1.0, nem faz parte dela.
+  Onde um jogo precisa da sua própria instalação de primeira execução, essa instalação segue
+  exatamente como seguiria a partir de um disco original.
 
 ## Para começar
 

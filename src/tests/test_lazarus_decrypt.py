@@ -149,7 +149,7 @@ def run(root, name, extra=None, script="W5 X R W5", expect_rc=0):
 
 
 def placed(root):
-    return sorted((root/"dev_hdd0/PS3ISO").glob(f"{TITLE}-LAZARUS.iso.*"), key=lambda p: int(p.suffix[1:]))
+    return sorted((root/"dev_hdd0/PS3ISO").glob(f"{TITLE}.iso.*"), key=lambda p: int(p.suffix[1:]))
 
 
 def no_key_written(root):
@@ -240,7 +240,7 @@ print(f"PASS decrypt screen: speed up to {max(speeds)} MiB/s, elapsed reaches {m
 # 4. second Recover Disc: the placed image is found and verified; nothing is decrypted again
 mt = [p.stat().st_mtime_ns for p in parts]
 text = run(root, "match-again")
-assert "owner_backup=READY" in text and f"/dev_hdd0/PS3ISO/{TITLE}-LAZARUS.iso.0" in text, text
+assert "owner_backup=READY" in text and f"/dev_hdd0/PS3ISO/{TITLE}.iso.0" in text, text
 assert "decrypted_image=" not in text and [p.stat().st_mtime_ns for p in parts] == mt, text
 print("PASS second run: placed image verified as a READY backup; no second decryption")
 
@@ -280,19 +280,19 @@ print("PASS earlier backup differs in one sector: image kept in LAZARUS, not pla
 root = fresh("exists")
 keys_txt(root, [KEY])
 d = root/"dev_hdd0/PS3ISO"; d.mkdir(parents=True)
-(d/f"{TITLE}-LAZARUS.iso.0").write_bytes(b"not an image")
+(d/f"{TITLE}.iso.0").write_bytes(b"not an image")
 text = run(root, "exists")
 assert "decrypted_image=TARGET_EXISTS" in text and "outcome=BLOCKED" in text, text
-assert (d/f"{TITLE}-LAZARUS.iso.0").read_bytes() == b"not an image"
+assert (d/f"{TITLE}.iso.0").read_bytes() == b"not an image"
 print("PASS an existing PS3ISO file with the image's name is never overwritten")
 
 
 def staged(root):
-    return sorted((root/"dev_hdd0/LAZARUS").glob(f"{TITLE}-*-ISO/{TITLE}-LAZARUS.iso.*"))
+    return sorted((root/"dev_hdd0/LAZARUS").glob(f"{TITLE}-*-ISO/{TITLE}.iso.*"))
 
 
 def visible(root):
-    return (root/"dev_hdd0/PS3ISO"/f"{TITLE}-LAZARUS.iso.0").exists()
+    return (root/"dev_hdd0/PS3ISO"/f"{TITLE}.iso.0").exists()
 
 
 def owner_backup(root, data):
@@ -332,7 +332,7 @@ root = fresh("crash")
 keys_txt(root, [KEY])
 run(root, "crash-1", {"LZ_SIM_PLACE_CRASH": "2"}, expect_rc=7)
 moved = sorted(p.name for p in (root/"dev_hdd0/PS3ISO").glob("*"))
-assert moved == sorted(f"{TITLE}-LAZARUS.iso.{i}" for i in (NPARTS - 1, NPARTS - 2)), moved
+assert moved == sorted(f"{TITLE}.iso.{i}" for i in (NPARTS - 1, NPARTS - 2)), moved
 assert not visible(root) and len(staged(root)) == NPARTS - 2
 assert list((root/"dev_hdd0/LAZARUS").glob("*-ISO/PLACING.LZU"))
 text = run(root, "crash-2")
@@ -347,7 +347,7 @@ print("PASS interrupted after 2 part moves: no image visible; next run re-read e
 root = fresh("crash-corrupt")
 keys_txt(root, [KEY])
 run(root, "crash-corrupt-1", {"LZ_SIM_PLACE_CRASH": "1"}, expect_rc=7)
-last = root/"dev_hdd0/PS3ISO"/f"{TITLE}-LAZARUS.iso.{NPARTS - 1}"
+last = root/"dev_hdd0/PS3ISO"/f"{TITLE}.iso.{NPARTS - 1}"
 b = bytearray(last.read_bytes()); b[5] ^= 1; last.write_bytes(bytes(b))
 text = run(root, "crash-corrupt-2")
 assert "decrypted_image=PLACEMENT_INTERRUPTED" in text and "does not match its journal" in text, text
@@ -358,7 +358,7 @@ print("PASS a part damaged after the interruption: refused, nothing more moved, 
 root = fresh("crash-conflict")
 keys_txt(root, [KEY])
 run(root, "crash-conflict-1", {"LZ_SIM_PLACE_CRASH": "1"}, expect_rc=7)
-squat = root/"dev_hdd0/PS3ISO"/f"{TITLE}-LAZARUS.iso.0"
+squat = root/"dev_hdd0/PS3ISO"/f"{TITLE}.iso.0"
 squat.write_bytes(b"someone else's file")
 text = run(root, "crash-conflict-2")
 assert "decrypted_image=PLACEMENT_INTERRUPTED" in text and "Nothing was overwritten or moved" in text, text

@@ -274,7 +274,7 @@ assert "action=RECOVER outcome=COMPLETE" in text and "representation=EXPECTED_HE
 assert int(field(text, "reinsertions")) >= 1 and "integrity=VERIFIED_READBACK_THIS_SESSION" in text, text
 assert "published=YES" in text, text
 for rel, data in files.items():
-    assert (root/"dev_hdd0/GAMES"/f"{TITLE}-LAZARUS"/rel).read_bytes() == data, rel
+    assert (root/"dev_hdd0/GAMES"/TITLE/rel).read_bytes() == data, rel
 print("PASS after re-insertion the console decrypts; Recover Disc continues automatically to verified bytes")
 
 for name, fixture in [
@@ -290,14 +290,14 @@ for name, fixture in [
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     if name == "custom":   # a folder already in GAMES keeps the first Recover from placing it
-        (case/f"dev_hdd0/GAMES/{TITLE}-LAZARUS").mkdir(parents=True)
+        (case/f"dev_hdd0/GAMES/{TITLE}").mkdir(parents=True)
     run(case, name, "W5 X R W5", LZ_SIM_WAIT_LIMIT="2")
     assert "outcome=COMPLETE" in last_report(case) and "representation=MIXED_HEADERS" in last_report(case)
     assert "published=NO" in last_report(case)
     if name == "custom":
-        (case/f"dev_hdd0/GAMES/{TITLE}-LAZARUS").rmdir()
+        (case/f"dev_hdd0/GAMES/{TITLE}").rmdir()
         staged = case/f"dev_hdd0/LAZARUS/{TITLE}-0100"
-        (staged/"PUBLISHED.LZU").write_text(f"/dev_hdd0/GAMES/{TITLE}-LAZARUS\n")   # cut short before rename
+        (staged/"PUBLISHED.LZU").write_text(f"/dev_hdd0/GAMES/{TITLE}\n")   # cut short before rename
         asset = staged/f"JB/{TITLE}-LAZARUS/PS3_GAME/USRDIR/custom.sgd"
         asset.write_bytes(b"FLIP!")
         run(case, "intent-corrupt", "W5 X R W5")
@@ -307,6 +307,6 @@ for name, fixture in [
     if name == "single":   # unrecognized boot executable: never placed in GAMES
         assert "published=NO" in last_report(case) and not (case/"dev_hdd0/GAMES").exists()
     else:
-        assert "published=YES" in last_report(case) and (case/f"dev_hdd0/GAMES/{TITLE}-LAZARUS").is_dir()
+        assert "published=YES" in last_report(case) and (case/f"dev_hdd0/GAMES/{TITLE}").is_dir()
 print("PASS single anomaly recoverable; unrecognized boot never placed; interrupted placement rechecks bytes, "
       "rejects tamper, then places with the custom asset")

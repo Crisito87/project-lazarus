@@ -37,6 +37,7 @@ static sys_ppu_thread_t worker;
 static struct lzu_status shown, work_status;
 static unsigned menu, smenu, sub, dest, action;   /* sub: 1 = the Advanced sub-menu is open */
 static int busy, have, cancel_flag, finished, closing, overlay, confirm_read, ask_answer;
+static int eject_on = 1;   /* D-042: owner's choice, default on (D-037's original behavior) */
 static char note[128];
 
 static int stop_cb(void *v) { int x; (void)v; sysMutexLock(lock,0); x = cancel_flag || closing; sysMutexUnlock(lock); return x; }
@@ -51,9 +52,10 @@ static int ask_cb(void *v)
 static void sink_cb(void *v, const struct lzu_status *s) { (void)v; sysMutexLock(lock,0); shown = *s; sysMutexUnlock(lock); }
 static void run(void *v)
 {
-    struct lzu_host host = {stop_cb,sink_cb,NULL,0,ask_cb};
+    struct lzu_host host = {stop_cb,sink_cb,NULL,0,ask_cb,0};
     (void)v;
     host.raw_confirm = confirm_read;
+    host.no_eject = !eject_on;
     lzu_run((enum lzu_action)action,dest,&host,&work_status);
     sysMutexLock(lock,0); shown = work_status; finished = 1; sysMutexUnlock(lock);
     sysThreadExit(0);
@@ -230,10 +232,8 @@ static void result_lines(int *r, const struct lzu_status *p, int lim)
         if (ROOM) ui_text(0,(*r)++,COL_DIM,"REFERENCE NOT TESTED | PLAYABILITY UNTESTED");
     }
     if (p->published && p->outcome == LZU_O_COMPLETE && (p->action == LZU_A_RECOVER || p->action == LZU_A_PUBLISH)) {
-        char games[96];
-        snprintf(games,sizeof(games),"%s/GAMES/%s-LAZARUS",p->dest,p->title);
         if (ROOM) ui_text(0,(*r)++,COL_PASS,"Ready in GAMES. Load it with webMAN MOD / multiMAN:");
-        wrap_room(r,lim,c,1,COL_PASS,games);
+        wrap_room(r,lim,c,1,COL_PASS,p->games_path);
     }
     if (gated && ROOM && p->key != LZU_K_NOT_TRIED)
         ui_textf(0,(*r)++,COL_WARN,"Disc key: %s (%u keys tested in LAZARUS/KEYS)",lzu_key_name(p->key),p->keys_tested);
@@ -295,6 +295,7 @@ static void draw(void)
             if ((unsigned)i == menu) ui_fill_row(r,0,c,COL_SEL);
             if (i == I_DEST) ui_textf(1,r,col,"%s: %s  (LEFT/RIGHT)",items[i],lzu_dest_name(dest));
             else if (i == I_ADVANCED) ui_textf(1,r,col,"%s  >",items[i]);
+            else if (i == I_RECOVER) ui_textf(1,r,col,"%s [SQUARE eject when done: %s]",items[i],eject_on ? "ON" : "off");
             else ui_text(1,r,col,items[i]);
         }
         if (!have && !sub && r + 4 < bottom - 1)
@@ -359,6 +360,7 @@ int main(void)
             else if (pressed & 1) menu = (menu + ITEMS - 1) % ITEMS;
             else if (pressed & 2) menu = (menu + 1) % ITEMS;
             else if ((pressed & (4|8)) && menu == I_DEST) dest = (dest + (pressed & 8 ? 1 : LZU_DESTS - 1)) % LZU_DESTS;
+            else if ((pressed & 128) && menu == I_RECOVER) eject_on = !eject_on;
             else if (pressed & 32) {
                 if (menu == I_EXIT) break;
                 else if (menu == I_ADVANCED) { sub = 1; note[0] = 0; }

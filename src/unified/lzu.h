@@ -36,6 +36,7 @@ struct lzu_status {
     enum lzu_outcome outcome;
     enum na_status last;
     char title[16], revision[16], dest[16], current[LZU_PATH], note[160], report[160];
+    char games_path[200];   /* set once published: the real GAMES folder path, for display only */
     uint32_t files, dirs, complete, partial, pending, errors, struct_ok, struct_warn, index;
     uint32_t mismatch; /* files/dirs that failed the last fresh staged-content verification */
     uint64_t total, verified, unread, failed, conflict, uncertain;
@@ -92,6 +93,7 @@ struct lzu_host {
     void *user;
     int raw_confirm; /* Preserve RAW: read every block twice and compare (default off) */
     int (*ask)(void *); /* nonzero once the owner pressed X while the run waits (S->ask) */
+    int no_eject; /* D-037's automatic eject after Recover Disc ends COMPLETE (default on: leave 0) */
 };
 
 const char *lzu_dest_name(unsigned dest);        /* "/dev_hdd0", "/dev_usb000", ... */

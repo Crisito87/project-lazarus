@@ -64,6 +64,7 @@ struct fctx {
 static struct entry E[LZU_MAX_ENTRIES];
 static uint32_t nE;
 static char title[16], revision[16], dest[16], job[96], jb[192];
+static char game_name[49];   /* sanitized PARAM.SFO TITLE, for the published ISO/GAMES name only */
 static uint8_t sfo_sha[32];
 static const struct lzu_host *H;
 static struct lzu_status *S;
@@ -465,6 +466,41 @@ static uint8_t structure_of(const char *file, const char *rel, uint64_t size)
 }
 
 /* ---------- job layout ---------- */
+/* Filesystem-safe cut of the disc's own PARAM.SFO TITLE, for the *published* name only: never
+ * used for the internal job/staging path, which stays keyed by title id + revision (stable,
+ * ASCII, independent of what this function does). Drops path separators and control bytes,
+ * collapses whitespace, leaves other bytes (incl. multi-byte UTF-8) alone, bounded length. */
+static void sanitize_name(const char *in, char *out, size_t cap)
+{
+    size_t o = 0; int sp = 1;
+    for (; in && *in && o + 1 < cap; ++in) {
+        unsigned char c = (unsigned char)*in;
+        if (c == '/' || c == '\\' || c == ':' || c == '*' || c == '?' || c == '"' ||
+            c == '<' || c == '>' || c == '|' || c < 0x20 || c == 0x7f) continue;
+        if (c == ' ') { if (sp) continue; sp = 1; } else sp = 0;
+        out[o++] = (char)c;
+    }
+    while (o && out[o-1] == ' ') --o;
+    out[o] = 0;
+}
+/* The one name a recovered disc is published under, everywhere outside the job folder:
+ * "<game title> [<TITLE_ID>]", or just the TITLE_ID if the title is empty/unreadable/all-stripped. */
+static void display_name(char *out, size_t cap)
+{
+    if (game_name[0]) snprintf(out,cap,"%.44s [%.15s]",game_name,title);
+    else snprintf(out,cap,"%.15s",title);
+}
+/* Same naming-format-change safety as iso_paths(): a title already published to GAMES under the
+ * old "<TITLE_ID>-LAZARUS" name keeps it for life; only a title not yet published there gets the
+ * new, friendlier name. */
+static void games_name(char *out, size_t cap)
+{
+    char legacy[64], probe[160]; sysFSStat st;
+    snprintf(legacy,sizeof(legacy),"%s-LAZARUS",title);
+    snprintf(probe,sizeof(probe),"%s/GAMES/%s",dest,legacy);
+    if (!sysLv2FsStat(probe,&st)) { snprintf(out,cap,"%s",legacy); return; }
+    display_name(out,cap);
+}
 static int publish_intent;
 static void job_paths(void)
 {
@@ -479,12 +515,20 @@ static void job_paths(void)
         int fd; u64 x = 0; char t[sizeof(jb)];
         if (!sysLv2FsOpen(pub,SYS_O_RDONLY,&fd,0,NULL,0)) {
             if (!sysLv2FsRead(fd,t,st.st_size,&x) && x == st.st_size) {
-                char target[96];
+                char name[64], target[128], legacy[128];
                 t[x] = 0; if (x && t[x-1] == '\n') t[x-1] = 0;
-                snprintf(target,sizeof(target),"%s/GAMES/%s-LAZARUS",dest,title);
-                if (x == strlen(target)+1 && !strcmp(t,target)) {
-                    if (is_dir(t) && !is_dir(jb)) { strcpy(jb,t); S->published = 1; }
-                    else if (is_dir(jb)) publish_intent = 1;
+                games_name(name,sizeof(name));
+                snprintf(target,sizeof(target),"%s/GAMES/%s",dest,name);
+                snprintf(legacy,sizeof(legacy),"%s/GAMES/%s-LAZARUS",dest,title);
+                /* A publish intent recorded under the pre-rename-format naming (power cut between
+                 * writing PUBLISHED.LZU and the rename) is still honored after a naming-format
+                 * change: either the current name or the old "<TITLE_ID>-LAZARUS" one matches. */
+                if ((x == strlen(target)+1 && !strcmp(t,target)) ||
+                    (x == strlen(legacy)+1 && !strcmp(t,legacy))) {
+                    if (is_dir(t) && !is_dir(jb)) {
+                        strcpy(jb,t); S->published = 1;
+                        snprintf(S->games_path,sizeof(S->games_path),"%s",t);
+                    } else if (is_dir(jb)) publish_intent = 1;
                 }
             }
             sysLv2FsClose(fd);
@@ -733,6 +777,7 @@ static int identify(void)
     if (read_sfo(sfo_sha,&info) || !info.valid || strlen(info.title_id) != 9 || strlen(info.version) != 5) return -1;
     strcpy(title,info.title_id); strcpy(revision,info.version);
     strcpy(S->title,title); strcpy(S->revision,revision);
+    sanitize_name(info.title,game_name,sizeof(game_name));
     return 0;
 }
 static int load_inventory_file(void)
@@ -1256,7 +1301,7 @@ static uint32_t nRF;
 static lz_aes128_dec KD;
 static uint8_t rawbuf[LZB_MAX * LZB_SECTOR] __attribute__((aligned(128)));
 static uint8_t blk[DEC_BLOCK * LZB_SECTOR] __attribute__((aligned(128)));
-static char iso_dir[128], iso_name[48];
+static char iso_dir[128], iso_name[72];
 struct dec_hdr {
     char magic[8];
     uint8_t sfo[32], detect[32];             /* PARAM.SFO and decrypted detection-sector digests */
@@ -1428,7 +1473,7 @@ static void decrypt_sectors(uint64_t lba, uint32_t n, uint8_t *buf)
         }
 }
 static void part_path_of(const char *dir, unsigned i, char *out, size_t cap)
-{ snprintf(out,cap,"%s/%s.%u",dir,iso_name,i); }
+{ snprintf(out,cap,"%.80s/%.71s.%u",dir,iso_name,i); }
 static int jr_write(int fd, uint64_t at, const void *p, size_t n)
 { size_t w = 0; int rc = raw_write(fd,at,p,n,&w); return rc ? rc : w != n ? -2 : 0; }
 static int checkpoint(int jfd, int pfd, uint64_t from, uint64_t to)
@@ -1449,11 +1494,23 @@ static enum lzu_outcome dec_stop(enum lzu_dec d, enum lzu_outcome o, const char 
 }
 static void iso_paths(void)
 {
-    char rev[16]; size_t i, k = 0;
+    char rev[16]; size_t i, k = 0; char legacy[72], name[64], probe[200]; sysFSStat st;
     for (i = 0; revision[i] && k < sizeof(rev) - 1; ++i) if (revision[i] != '.') rev[k++] = revision[i];
     rev[k] = 0;
     snprintf(iso_dir,sizeof(iso_dir),"%s/" LZU_ROOT_DIR "/%s-%s-ISO",dest,title,rev);
-    snprintf(iso_name,sizeof(iso_name),"%s-LAZARUS.iso",title);
+    /* A title already decrypting/placed under the old "<TITLE_ID>-LAZARUS.iso[.N]" name keeps that
+     * name for life (checked by whether part 0 already exists, staged or placed), so an earlier or
+     * in-progress recovery is never orphaned by a naming-format change. Only a title with nothing
+     * under that name yet gets the new, friendlier "<game title> [<TITLE_ID>].iso" name. */
+    snprintf(legacy,sizeof(legacy),"%.15s-LAZARUS.iso",title);
+    snprintf(probe,sizeof(probe),"%.64s/%.32s.0",iso_dir,legacy);
+    if (sysLv2FsStat(probe,&st)) {
+        snprintf(probe,sizeof(probe),"%.15s/PS3ISO/%.32s",dest,legacy);
+        if (sysLv2FsStat(probe,&st)) snprintf(probe,sizeof(probe),"%.15s/PS3ISO/%.32s.0",dest,legacy);
+    }
+    if (!sysLv2FsStat(probe,&st)) { snprintf(iso_name,sizeof(iso_name),"%s",legacy); return; }
+    display_name(name,sizeof(name));
+    snprintf(iso_name,sizeof(iso_name),"%s.iso",name);
 }
 /* Reads an image back against the write journal's per-block SHA-256.
  * 0 equal, 1 cancelled, -1 missing/short/unreadable, -2 a block differs (*bad = first such block). */
@@ -2054,7 +2111,7 @@ static enum lzu_outcome publish(void)
  * just verified every staged byte. */
 static enum lzu_outcome publish_staged(void)
 {
-    char games[64], target[96], pub[160]; struct wr w;
+    char games[64], name[64], target[128], pub[160]; struct wr w;
     S->phase = LZU_P_PUBLISH;
     /* Extensions on arbitrary game assets are hints, not a format contract. */
     {
@@ -2071,7 +2128,8 @@ static enum lzu_outcome publish_staged(void)
     }
     if (stopped()) return LZU_O_CANCELLED;
     snprintf(games,sizeof(games),"%s/GAMES",dest);
-    snprintf(target,sizeof(target),"%s/%s-LAZARUS",games,title);
+    games_name(name,sizeof(name));
+    snprintf(target,sizeof(target),"%s/%s",games,name);
     snprintf(pub,sizeof(pub),"%s/PUBLISHED.LZU",job);
     if (ensure_dir(games)) return blocked("Cannot create GAMES.");
     {
@@ -2088,6 +2146,7 @@ static enum lzu_outcome publish_staged(void)
     if (stopped()) return LZU_O_CANCELLED;
     if (sysLv2FsRename(jb,target)) return blocked("Rename into GAMES failed; staged copy unchanged.");
     strcpy(jb,target); S->published = 1;
+    snprintf(S->games_path,sizeof(S->games_path),"%s",target);
     return LZU_O_COMPLETE;
 }
 static enum lzu_outcome inspect(void)
@@ -2126,9 +2185,10 @@ enum lzu_outcome lzu_run(enum lzu_action a, unsigned d, const struct lzu_host *h
     S->outcome = a == LZU_A_RECOVER ? recover() : a == LZU_A_VERIFY ? verify() :
                  a == LZU_A_PUBLISH ? publish() : a == LZU_A_PRESERVE_RAW ? raw_preserve() :
                  a == LZU_A_RAW_TO_ISO ? raw_to_iso() : inspect();
-    /* D-037: a Recover that ends COMPLETE releases the disc; any other result keeps it in the drive
-     * so the owner can retry. A failed eject is reported and changes nothing else. */
-    if (a == LZU_A_RECOVER && S->outcome == LZU_O_COMPLETE) {
+    /* D-037/D-042: a Recover that ends COMPLETE releases the disc, unless the owner turned eject
+     * off; any other result keeps it in the drive so the owner can retry. A failed eject is
+     * reported and changes nothing else. */
+    if (a == LZU_A_RECOVER && S->outcome == LZU_O_COMPLETE && !H->no_eject) {
         int rc = lzb_eject();
         S->ejected = rc ? 2 : 1; S->eject_rc = (uint32_t)rc;
     }

@@ -178,7 +178,7 @@ print("PASS permanent error: PARTIAL with 16 KiB unresolved, verified bytes kept
 
 # 6. resume after the region becomes readable: only the missing region is re-read. A folder already
 #    in GAMES under the target name is never overwritten: the verified backup stays in the job.
-blocker = root/"dev_hdd0/GAMES/BLUS00001-LAZARUS"
+blocker = root/"dev_hdd0/GAMES/BLUS00001"
 blocker.mkdir(parents=True); (blocker/"mine.txt").write_bytes(b"owner file")
 run(root, "resume", "W5 X R W5")
 text = report(job2)
@@ -200,7 +200,7 @@ def tamper_refused(name, mutate, restore):
     assert "action=RECOVER outcome=PARTIAL" in text and "published=NO" in text, text
     assert ("othing is published" in text or "othing was placed in GAMES" in text), text
     assert "integrity=NOT_FULLY_VERIFIED" in text, text
-    assert not (root/"dev_hdd0/GAMES/BLUS00001-LAZARUS").exists() and not (job2/"PUBLISHED.LZU").exists()
+    assert not (root/"dev_hdd0/GAMES/BLUS00001").exists() and not (job2/"PUBLISHED.LZU").exists()
     restore(before)
     after = {p: p.read_bytes() for p in staged2.rglob("*") if p.is_file()}
     assert after == before or name == "publish-added"
@@ -225,13 +225,13 @@ print("PASS Recover re-verifies an earlier session's bytes before GAMES: flipped
 
 # 7. Recover places a complete, structurally consistent set in GAMES by rename (no second copy)
 run(root, "publish", "W5 X R W5")
-games = root/"dev_hdd0/GAMES/BLUS00001-LAZARUS"
+games = root/"dev_hdd0/GAMES/BLUS00001"
 text = report(job2)
 assert "action=RECOVER outcome=COMPLETE" in text and "published=YES" in text and games.is_dir(), text
 assert ejects(root) == 3, ejects(root)   # the tamper runs above ended PARTIAL: no eject
 assert "integrity=VERIFIED_READBACK_THIS_SESSION" in text, text
 check_staged(games, files2)
-assert not (job2/"JB/BLUS00001-LAZARUS").exists() and (job2/"PUBLISHED.LZU").read_text().strip().endswith("GAMES/BLUS00001-LAZARUS")
+assert not (job2/"JB/BLUS00001-LAZARUS").exists() and (job2/"PUBLISHED.LZU").read_text().strip().endswith("GAMES/BLUS00001")
 run(root, "verify-published", "W5 " + MENU_VERIFY + "X R W5")
 assert "action=VERIFY outcome=COMPLETE" in report(job2)
 run(root, "recover-again", "W5 X R W5")
@@ -246,7 +246,7 @@ text = report(job3)
 assert "outcome=CANCELLED" in text and "eject=NOT_TRIED" in text and ejects(root) == 3, text
 run(root, "cancel-resume", "W5 X R W5")
 assert "outcome=COMPLETE" in report(job3) and "published=YES" in report(job3)
-check_staged(root/"dev_hdd0/GAMES/BLES00002-LAZARUS", files3)
+check_staged(root/"dev_hdd0/GAMES/BLES00002", files3)
 assert ejects(root) == 4
 print("PASS cancel keeps progress; Recover Disc resumes to identical bytes, placed in GAMES")
 
@@ -258,9 +258,20 @@ run(root, "eject-fail", "W5 X R W5", LZ_SIM_EJECT_FAIL="0x80010009", LZ_SIM_TEXT
 text = report(job4)
 assert "outcome=COMPLETE" in text and "published=YES" in text and "eject=FAILED rc=0x80010009" in text, text
 assert ejects(root) == 4 and "Could not eject the disc (0x80010009). Use the eject button." in screen.read_text()
-check_staged(root/"dev_hdd0/GAMES/BLES00003-LAZARUS", files4)
+check_staged(root/"dev_hdd0/GAMES/BLES00003", files4)
 print("PASS eject after COMPLETE only (Recover x4); Verify, PARTIAL, BLOCKED and CANCELLED keep the disc; "
       "a refused eject is reported and changes nothing else")
+
+# 9. D-042: eject is the owner's choice (SQUARE on the main menu), default on; turned off, a
+#    COMPLETE Recover stays otherwise identical but does not eject
+files5 = make_disc(root, b"BLES00004", eboot_sce=True)
+job5 = root/"dev_hdd0/LAZARUS/BLES00004-0100"
+run(root, "eject-off", "W5 S X R W5")
+text = report(job5)
+assert "outcome=COMPLETE" in text and "published=YES" in text and "eject=NOT_TRIED" in text, text
+assert ejects(root) == 4, ejects(root)   # unchanged from the previous scenario: this Recover did not eject
+check_staged(root/"dev_hdd0/GAMES/BLES00004", files5)
+print("PASS D-042: eject turned off before Recover; COMPLETE and published as usual, disc kept in the drive")
 
 # 9. inspect headers straight from the disc (no job writes)
 make_disc(root, b"BCAS20062", eboot_sce=False)

@@ -6,7 +6,7 @@ public, versioned release yet.
 
 ## [Unreleased]
 
-Private pre-1.0 snapshot, baseline commit `6a6a279`. Not yet hardware-validated: Preserve RAW,
+Private pre-1.0 snapshot, baseline commit `0c34e02`. Not yet hardware-validated: Preserve RAW,
 Create ISO from RAW, automatic RAW fallback (not yet implemented), dual-layer discs.
 
 ### Added
@@ -26,10 +26,18 @@ Create ISO from RAW, automatic RAW fallback (not yet implemented), dual-layer di
   Create ISO from RAW) moved into an "Advanced" submenu, off the main menu.
 - An owner-supplied disc-key importer: plain hex-text or binary `.dkey`/`.key` files in a
   `LAZARUS/KEYS` folder on the HDD or any USB drive, de-duplicated across both.
-- A one-time eject of the disc after "Create a playable backup" ends complete.
-- An installation-assistant mechanism (three proofs of concept) for placing a recovered image so
-  the console treats it as installed game data.
+- An eject of the disc after "Create a playable backup" ends complete, now an owner choice
+  (toggled from the main menu), on by default.
+- The published GAMES folder / PS3ISO file is now named `<game title> [<TITLE_ID>]`, reading the
+  title from the disc's own PARAM.SFO; falls back to the bare TITLE_ID if none is readable. A
+  title already published under the previous `<TITLE_ID>-LAZARUS` name keeps that name.
 - Updated application icon/cover and title ("LAZARUS Disc Recovery").
+
+### Investigated, not included, deferred
+- A native installation-assistant mechanism (three successive proofs of concept) for placing a
+  recovered image so the console treats it as installed game data, and a "Learn Mode" to derive
+  its file-placement profile automatically from an existing install. Neither is included in this
+  repository or part of 1.0; both are deferred to a future, separate development effort.
 
 ### Hardware-validated
 - *Hakuna Matata* (BCAS20062): keyed ISO acquisition complete; booted from the published GD.

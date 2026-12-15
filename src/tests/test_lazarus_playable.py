@@ -58,7 +58,7 @@ d = root/"dev_usb001/LAZARUS/KEYS"; d.mkdir(parents=True)
 text = run(root, "key")
 assert "representation=MIXED_HEADERS" in text and "disc_key=MATCHED" in text and "action=RECOVER outcome=COMPLETE" in text, text
 assert "decrypted_image=PLACED" in text and "eject=DONE" in text, text
-parts = sorted((root/"dev_hdd0/PS3ISO").glob(f"{TITLE}-LAZARUS.iso.*"), key=lambda p: int(p.suffix[1:]))
+parts = sorted((root/"dev_hdd0/PS3ISO").glob(f"{TITLE}.iso.*"), key=lambda p: int(p.suffix[1:]))
 assert b"".join(p.read_bytes() for p in parts) == PLAIN, "ISO differs from the plaintext master"
 assert not (root/"dev_hdd0/LAZARUS/BLJM99998-0100/JB").exists(), "a logical copy was made before the key path"
 assert not (root/"dev_hdd0/GAMES").exists()
